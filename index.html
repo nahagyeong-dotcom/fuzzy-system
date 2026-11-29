@@ -243,6 +243,36 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 .btn.danger { background: #FFD6D1; box-shadow: 0 4px 0 #F0A49B; }
 .card { background: var(--paper); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 3px 0 var(--line); }
 .card h2 { font-size: 1.25rem; }
+.shop-btn {
+  position: absolute; z-index: 4; right: 12px; bottom: 12px;
+  display: flex; align-items: center; gap: 6px; border: 0; border-radius: 999px;
+  padding: 6px 14px 6px 8px; background: var(--paper); box-shadow: 0 3px 0 var(--fav-deep);
+  font-family: var(--font-display); font-size: 1rem;
+}
+.shop-btn svg { width: 30px; height: 30px; }
+.shop-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--fav-deep); }
+.shop-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.shop-head h1 { text-align: left; }
+.mirror { background: var(--fav); border-radius: var(--r); padding: 14px 0 8px; background-image: radial-gradient(circle at 18px 18px, rgba(255,255,255,.55) 4px, transparent 5px); background-size: 36px 36px; }
+.mirror .preview { width: 190px; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tab { border: 0; border-radius: 999px; padding: 10px 4px; background: var(--paper); font-family: var(--font-display); font-size: 1.05rem; box-shadow: 0 3px 0 var(--line); }
+.tab[aria-selected="true"] { background: var(--fav); box-shadow: 0 3px 0 var(--fav-deep); }
+.items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.item { border: 3px solid transparent; background: var(--paper); border-radius: 18px; padding: 8px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: 0 3px 0 var(--line); min-width: 0; }
+.item[aria-pressed="true"] { border-color: var(--fav-deep); }
+.item .thumb { width: 100%; aspect-ratio: 4 / 3; display: block; }
+.item .thumb svg { width: 100%; height: 100%; display: block; }
+.item .thumb .dog, .item .thumb .tail { animation: none !important; }
+.item .nm { font-family: var(--font-display); font-size: .95rem; text-align: center; }
+.item .price { display: flex; align-items: center; gap: 2px; font-family: var(--font-display); color: #C94A6A; font-variant-numeric: tabular-nums; }
+.item .price svg { width: 16px; height: 16px; }
+.item .tag { font-size: .78rem; padding: 2px 8px; border-radius: 999px; background: #F2ECEF; color: var(--ink-soft); }
+.item .tag.on { background: var(--fav); color: var(--ink); }
+.shop-bar { position: sticky; bottom: 0; display: flex; gap: 10px; align-items: center; padding: 10px 0 4px; background: var(--fav-soft); }
+.shop-bar .hint { flex: 1; margin: 0; color: var(--ink-soft); }
+.shop-bar .wide { flex: 1; }
+.shop-bar .btn.sub-btn { flex: 0 0 auto; }
 .modal { position: fixed; inset: 0; z-index: 30; background: rgba(74,59,79,.45); display: grid; place-items: center; padding: 20px; }
 .modal .card { max-width: 360px; width: 100%; text-align: center; align-items: center; animation: popIn .3s ease-out; }
 .modal .card h2 { font-size: 1.7rem; }
@@ -297,6 +327,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     <div class="bed"></div>
     <div class="bubble" id="bubble"></div>
     <div class="dog-wrap" id="dogWrap" role="button" aria-label="강아지 쓰다듬기"></div>
+    <button class="shop-btn" id="shopBtn" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="#6B4E3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 9a3 3 0 1 1 4 2.8c-.6.3-1 .9-1 1.6V14"/><path d="M16 14 3.5 22.5c-1 .7-.5 2.5.8 2.5h23.4c1.3 0 1.8-1.8.8-2.5z" fill="var(--fav)"/></svg><span>옷 가게</span></button>
   </section>
 
   <section class="gauges" id="gauges"></section>
@@ -322,6 +353,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 </div>
 
 <div class="screen" id="setup" hidden><div class="screen-inner" id="setupInner"></div></div>
+<div class="screen" id="shop" hidden><div class="screen-inner" id="shopInner"></div></div>
 <div class="screen" id="settings" hidden><div class="screen-inner" id="settingsInner"></div></div>
 <div class="modal" id="modal" hidden></div>
 
@@ -388,27 +420,125 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     r.setProperty("--fav", c.main); r.setProperty("--fav-soft", c.soft); r.setProperty("--fav-deep", c.deep);
   }
 
+  /* ================= wardrobe items ================= */
+  var ITEMS = [
+    { id: "bow",        slot: "head", name: "큰 리본",       price: 5 },
+    { id: "flower",     slot: "head", name: "꽃 머리핀",     price: 6 },
+    { id: "party",      slot: "head", name: "고깔모자",      price: 10 },
+    { id: "beret",      slot: "head", name: "베레모",        price: 12 },
+    { id: "crown",      slot: "head", name: "왕관",          price: 15 },
+    { id: "bunny",      slot: "head", name: "토끼 머리띠",   price: 20 },
+    { id: "glasses",    slot: "face", name: "동글 안경",     price: 8 },
+    { id: "heartglass", slot: "face", name: "하트 안경",     price: 12 },
+    { id: "starglass",  slot: "face", name: "별 선글라스",   price: 15 },
+    { id: "bowtie",     slot: "neck", name: "나비넥타이",    price: 6 },
+    { id: "bandana",    slot: "neck", name: "반다나",        price: 8 },
+    { id: "scarf",      slot: "neck", name: "목도리",        price: 10 },
+    { id: "pearl",      slot: "neck", name: "진주 목걸이",   price: 15 },
+    { id: "tee",        slot: "body", name: "줄무늬 티셔츠", price: 10 },
+    { id: "raincoat",   slot: "body", name: "노란 우비",     price: 14 },
+    { id: "dress",      slot: "body", name: "땡땡이 원피스", price: 18 },
+    { id: "cape",       slot: "body", name: "히어로 망토",   price: 20 }
+  ];
+  var SLOTS = [
+    { key: "head", name: "모자", vb: "45 -22 110 88" },
+    { key: "face", name: "안경", vb: "42 50 116 70" },
+    { key: "neck", name: "목걸이", vb: "45 112 110 76" },
+    { key: "body", name: "옷", vb: "22 96 156 104" }
+  ];
+  function itemOf(id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; }
+  function heartPath(cx, cy, s) {
+    return "M" + cx + " " + (cy + s * .9) + " C" + (cx - s * 1.6) + " " + (cy - s * .1) + " " + (cx - s * .8) + " " + (cy - s * 1.2) + " " + cx + " " + (cy - s * .35) +
+      " C" + (cx + s * .8) + " " + (cy - s * 1.2) + " " + (cx + s * 1.6) + " " + (cy - s * .1) + " " + cx + " " + (cy + s * .9) + " Z";
+  }
+  function starPath(cx, cy, R, r) {
+    var d = "";
+    for (var i = 0; i < 10; i++) {
+      var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R;
+      d += (i ? " L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + " " + (cy + rr * Math.sin(a)).toFixed(1);
+    }
+    return d + " Z";
+  }
+  function drawItem(id, c, topY, rx, uid) {
+    var st = ' stroke="' + OL + '" stroke-width="3" stroke-linejoin="round"';
+    var ty = topY - 38, s = "", i;
+    switch (id) {
+      case "bow":
+        return '<g transform="translate(0 ' + ty + ') rotate(18 100 40) translate(24 4)"><path d="M100 40 L74 26 L76 56 Z M100 40 L126 26 L124 56 Z" fill="' + c.main + '"' + st + '/><circle cx="100" cy="40" r="7" fill="' + c.deep + '"' + st + '/></g>';
+      case "flower":
+        for (i = 0; i < 5; i++) { var a = (-90 + 72 * i) * Math.PI / 180; s += '<circle cx="' + (130 + 9 * Math.cos(a)).toFixed(1) + '" cy="' + (50 + 9 * Math.sin(a)).toFixed(1) + '" r="7" fill="#FFFFFF" stroke="' + OL + '" stroke-width="2.5"/>'; }
+        return '<g transform="translate(0 ' + (ty / 2) + ')">' + s + '<circle cx="130" cy="50" r="6" fill="#FFD34D" stroke="' + OL + '" stroke-width="2.5"/></g>';
+      case "party":
+        return '<g transform="translate(0 ' + ty + ')"><path d="M80 44 L100 2 L120 44 Z" fill="' + c.main + '"' + st + '/><circle cx="100" cy="20" r="3" fill="#fff"/><circle cx="93" cy="34" r="3" fill="#fff"/><circle cx="107" cy="34" r="3" fill="#fff"/><circle cx="100" cy="2" r="6" fill="#fff"' + st + '/></g>';
+      case "beret":
+        return '<g transform="translate(0 ' + ty + ') rotate(-12 100 38)"><path d="M66 46 Q68 20 100 20 Q134 20 136 44 Q100 56 66 46 Z" fill="' + c.deep + '"' + st + '/><circle cx="100" cy="18" r="4" fill="' + c.deep + '"' + st + '/></g>';
+      case "crown":
+        return '<g transform="translate(0 ' + ty + ')"><path d="M76 42 L74 12 L88 27 L100 6 L112 27 L126 12 L124 42 Z" fill="#FFD34D"' + st + '/><circle cx="100" cy="32" r="4.5" fill="' + c.main + '" stroke="' + OL + '" stroke-width="2"/><circle cx="85" cy="35" r="3" fill="#7FD0FF"/><circle cx="115" cy="35" r="3" fill="#7FD0FF"/></g>';
+      case "bunny":
+        return '<g transform="translate(0 ' + ty + ')"><ellipse cx="82" cy="8" rx="10" ry="28" transform="rotate(-12 82 36)" fill="#FFFFFF"' + st + '/><ellipse cx="82" cy="12" rx="4.5" ry="17" transform="rotate(-12 82 36)" fill="#FFC2D1"/>' +
+          '<ellipse cx="118" cy="8" rx="10" ry="28" transform="rotate(12 118 36)" fill="#FFFFFF"' + st + '/><ellipse cx="118" cy="12" rx="4.5" ry="17" transform="rotate(12 118 36)" fill="#FFC2D1"/>' +
+          '<path d="M60 58 Q100 22 140 58" stroke="' + OL + '" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M60 58 Q100 22 140 58" stroke="' + c.main + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>';
+      case "glasses":
+        return '<circle cx="80" cy="85" r="14" fill="rgba(255,255,255,.3)"' + st + '/><circle cx="120" cy="85" r="14" fill="rgba(255,255,255,.3)"' + st + '/><path d="M94 84 Q100 79 106 84 M66 82 L52 77 M134 82 L148 77" stroke="' + OL + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      case "heartglass":
+        return '<path d="' + heartPath(80, 86, 13) + '" fill="#FF6B8E" fill-opacity=".9"' + st + '/><path d="' + heartPath(120, 86, 13) + '" fill="#FF6B8E" fill-opacity=".9"' + st + '/><path d="M96 82 Q100 78 104 82 M62 82 L52 77 M138 82 L148 77" stroke="' + OL + '" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="75" cy="80" rx="3" ry="2" fill="#fff" opacity=".8"/><ellipse cx="115" cy="80" rx="3" ry="2" fill="#fff" opacity=".8"/>';
+      case "starglass":
+        return '<path d="' + starPath(80, 86, 17, 8) + '" fill="#FFD34D" fill-opacity=".95"' + st + '/><path d="' + starPath(120, 86, 17, 8) + '" fill="#FFD34D" fill-opacity=".95"' + st + '/><path d="M94 82 Q100 78 106 82 M64 80 L52 76 M136 80 L148 76" stroke="' + OL + '" stroke-width="3" fill="none" stroke-linecap="round"/><path d="' + starPath(80, 86, 7, 3.5) + '" fill="' + OL + '" opacity=".75"/><path d="' + starPath(120, 86, 7, 3.5) + '" fill="' + OL + '" opacity=".75"/>';
+      case "bowtie":
+        return '<path d="M100 146 L78 133 L78 159 Z M100 146 L122 133 L122 159 Z" fill="' + c.main + '"' + st + '/><circle cx="100" cy="146" r="6" fill="' + c.deep + '"' + st + '/>';
+      case "bandana":
+        return '<path d="M58 132 Q100 152 142 132 L100 178 Z" fill="' + c.main + '"' + st + '/><circle cx="88" cy="148" r="3" fill="#fff"/><circle cx="112" cy="148" r="3" fill="#fff"/><circle cx="100" cy="161" r="3" fill="#fff"/><circle cx="76" cy="141" r="2.5" fill="#fff"/><circle cx="124" cy="141" r="2.5" fill="#fff"/>';
+      case "scarf":
+        return '<path d="M58 132 Q100 162 142 132" stroke="' + OL + '" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M58 132 Q100 162 142 132" stroke="' + c.main + '" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M58 132 Q100 162 142 132" stroke="#fff" stroke-width="16" stroke-dasharray="5 9" fill="none" opacity=".7"/>' +
+          '<g transform="rotate(-12 120 144)"><rect x="111" y="142" width="18" height="36" rx="5" fill="' + c.main + '"' + st + '/><path d="M111 154 h18 M111 166 h18" stroke="#fff" stroke-width="4" opacity=".7"/></g>';
+      case "pearl":
+        for (i = 0; i <= 12; i++) { var t = i / 12, x = (1 - t) * (1 - t) * 62 + 2 * (1 - t) * t * 100 + t * t * 138, y = (1 - t) * (1 - t) * 134 + 2 * (1 - t) * t * 160 + t * t * 134; s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" fill="#FFF8F0" stroke="#B9A595" stroke-width="1.5"/>'; }
+        return s + '<path d="' + heartPath(100, 157, 7) + '" fill="' + c.main + '"' + st.replace("3", "2") + '/>';
+      case "cape":
+        return '<path d="M64 128 L36 190 Q100 202 164 190 L136 128 Z" fill="#E8465A"' + st + '/><path d="M70 134 L50 184 Q100 194 150 184 L130 134 Z" fill="#FFD34D" opacity=".35"/>';
+    }
+    // body clothes, clipped to the body shape
+    var clip = '<clipPath id="bc' + uid + '"><ellipse cx="100" cy="154" rx="' + rx + '" ry="34"/></clipPath>';
+    var inner = "";
+    if (id === "tee") {
+      inner = '<rect x="30" y="118" width="140" height="54" fill="#FFFFFF"/>';
+      for (i = 0; i < 4; i++) inner += '<rect x="30" y="' + (124 + i * 12) + '" width="140" height="6" fill="' + c.main + '"/>';
+      inner += '<path d="M30 172 h140" stroke="' + OL + '" stroke-width="3"/>';
+    } else if (id === "raincoat") {
+      inner = '<rect x="30" y="118" width="140" height="62" fill="#FFD34D"/><path d="M100 120 V180" stroke="#E0B12F" stroke-width="3"/><circle cx="92" cy="150" r="3.5" fill="#fff" stroke="' + OL + '" stroke-width="2"/><circle cx="92" cy="166" r="3.5" fill="#fff" stroke="' + OL + '" stroke-width="2"/><path d="M114 158 h18 v10 h-18 z" fill="none" stroke="#E0B12F" stroke-width="3"/>';
+    } else if (id === "dress") {
+      inner = '<rect x="30" y="118" width="140" height="72" fill="' + c.main + '"/>';
+      for (var yy = 128; yy < 190; yy += 14) for (var xx = 46 + ((yy / 14) % 2) * 7; xx < 160; xx += 14) inner += '<circle cx="' + xx + '" cy="' + yy + '" r="3" fill="#fff"/>';
+      inner += '<path d="M40 176 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0" stroke="#fff" stroke-width="4" fill="none"/>';
+    }
+    return clip + '<g clip-path="url(#bc' + uid + ')">' + inner + '</g><ellipse cx="100" cy="154" rx="' + rx + '" ry="34" fill="none" stroke="' + OL + '" stroke-width="3.5"/>';
+  }
+
   /* ================= dog drawing ================= */
-  function dogSVG(breed, mood, colorId, dirty) {
+  var svgUid = 0;
+  function dogSVG(breed, mood, colorId, dirty, wear, vb) {
     var b = BREEDS[breed] || BREEDS.maltese, c = colorOf(colorId);
+    wear = wear || {};
+    var uid = ++svgUid, topY = breed === "poodle" ? 22 : 38;
     var st = ' stroke="' + OL + '" stroke-width="3.5" stroke-linejoin="round"';
-    var s = '<svg viewBox="0 0 200 200" aria-hidden="true"><g class="dog' + (mood === "happy" ? " wag" : "") + (mood === "sleep" ? " sleep" : "") + '">';
+    var s = '<svg viewBox="' + (vb || "0 0 200 200") + '" aria-hidden="true"><g class="dog' + (mood === "happy" ? " wag" : "") + (mood === "sleep" ? " sleep" : "") + '">';
+    var rx = breed === "corgi" ? 58 : 48;
+    if (wear.body === "cape") s += drawItem("cape", c, topY, rx, uid);
     // tail
     s += '<g class="tail">';
     if (b.tail === "curl") s += '<circle cx="147" cy="130" r="17" fill="' + b.fur + '"' + st + '/><circle cx="147" cy="130" r="7" fill="' + b.muzzle + '"/>';
     else if (b.tail === "nub") s += '<circle cx="152" cy="150" r="9" fill="' + b.fur + '"' + st + '/>';
     else s += '<circle cx="150" cy="138" r="15" fill="' + b.fur + '"' + st + '/>' + (breed === "poodle" ? '<circle cx="158" cy="128" r="10" fill="' + b.fur + '"' + st + '/>' : "");
     s += '</g>';
-    // body + paws
-    var rx = breed === "corgi" ? 58 : 48;
+    // body, clothes, paws
     s += '<ellipse cx="100" cy="154" rx="' + rx + '" ry="34" fill="' + b.fur + '"' + st + '/>';
     if (breed === "shiba" || breed === "corgi") s += '<ellipse cx="100" cy="158" rx="24" ry="24" fill="' + b.muzzle + '"/>';
+    if (wear.body && wear.body !== "cape") s += drawItem(wear.body, c, topY, rx, uid);
     var py = breed === "corgi" ? 185 : 186;
     s += '<ellipse cx="78" cy="' + py + '" rx="14" ry="9" fill="' + b.fur + '"' + st + '/><ellipse cx="122" cy="' + py + '" rx="14" ry="9" fill="' + b.fur + '"' + st + '/>';
     if (dirty > 0) s += '<ellipse cx="72" cy="152" rx="9" ry="6" fill="#A57A50" opacity=".55"/><ellipse cx="128" cy="166" rx="7" ry="5" fill="#A57A50" opacity=".55"/>';
 
     s += '<g class="head-g">';
-    // ears behind head
     if (b.ears === "point") {
       s += '<path d="M56 64 L66 22 L94 46 Z" fill="' + b.fur + '"' + st + '/><path d="M144 64 L134 22 L106 46 Z" fill="' + b.fur + '"' + st + '/>';
       s += '<path d="M64 54 L68 34 L84 47 Z" fill="' + b.muzzle + '"/><path d="M136 54 L132 34 L116 47 Z" fill="' + b.muzzle + '"/>';
@@ -417,15 +547,12 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       s += '<path d="M61 58 L63 26 L86 45 Z" fill="#FFD3C2"/><path d="M139 58 L137 26 L114 45 Z" fill="#FFD3C2"/>';
     }
     if (breed === "poodle") s += '<circle cx="76" cy="46" r="17" fill="' + b.fur + '"' + st + '/><circle cx="100" cy="36" r="18" fill="' + b.fur + '"' + st + '/><circle cx="124" cy="46" r="17" fill="' + b.fur + '"' + st + '/>';
-    // head
     s += '<circle cx="100" cy="88" r="50" fill="' + b.fur + '"' + st + '/>';
     if (breed === "shiba") s += '<ellipse cx="76" cy="107" rx="22" ry="16" fill="' + b.muzzle + '"/><ellipse cx="124" cy="107" rx="22" ry="16" fill="' + b.muzzle + '"/><ellipse cx="80" cy="70" rx="5" ry="3.5" fill="' + b.muzzle + '"/><ellipse cx="120" cy="70" rx="5" ry="3.5" fill="' + b.muzzle + '"/>';
     if (breed === "corgi") s += '<path d="M93 48 Q100 44 107 48 L112 100 L88 100 Z" fill="#FFFFFF"/>';
     s += '<ellipse cx="100" cy="109" rx="24" ry="17" fill="' + b.muzzle + '"' + (breed === "maltese" ? ' stroke="#EADBD3" stroke-width="2"' : "") + '/>';
-    // droopy / curly ears in front
     if (b.ears === "droop") s += '<ellipse cx="54" cy="98" rx="17" ry="31" transform="rotate(14 54 98)" fill="' + b.ear + '"' + st + '/><ellipse cx="146" cy="98" rx="17" ry="31" transform="rotate(-14 146 98)" fill="' + b.ear + '"' + st + '/>';
     if (b.ears === "curly") s += '<circle cx="54" cy="90" r="14" fill="' + b.ear + '"' + st + '/><circle cx="50" cy="110" r="14" fill="' + b.ear + '"' + st + '/><circle cx="57" cy="128" r="12" fill="' + b.ear + '"' + st + '/><circle cx="146" cy="90" r="14" fill="' + b.ear + '"' + st + '/><circle cx="150" cy="110" r="14" fill="' + b.ear + '"' + st + '/><circle cx="143" cy="128" r="12" fill="' + b.ear + '"' + st + '/>';
-    // eyes
     var e = ' stroke="' + OL + '" stroke-width="4.5" fill="none" stroke-linecap="round"';
     if (mood === "happy") s += '<path d="M71 88 Q80 77 89 88"' + e + '/><path d="M111 88 Q120 77 129 88"' + e + '/>';
     else if (mood === "sleep") s += '<path d="M71 85 Q80 93 89 85"' + e + '/><path d="M111 85 Q120 93 129 85"' + e + '/>';
@@ -433,7 +560,6 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       s += '<circle cx="80" cy="85" r="7.5" fill="' + OL + '"/><circle cx="120" cy="85" r="7.5" fill="' + OL + '"/><circle cx="82.5" cy="82" r="2.6" fill="#fff"/><circle cx="122.5" cy="82" r="2.6" fill="#fff"/>';
       if (mood === "sad") s += '<path d="M69 70 L88 75" ' + e.replace("4.5", "3.5") + '/><path d="M131 70 L112 75" ' + e.replace("4.5", "3.5") + '/>';
     }
-    // nose + mouth + cheeks
     s += '<ellipse cx="100" cy="101" rx="8.5" ry="6" fill="' + OL + '"/><ellipse cx="97.5" cy="99" rx="2.6" ry="1.6" fill="#fff" opacity=".8"/>';
     var m = ' stroke="' + OL + '" stroke-width="3" fill="none" stroke-linecap="round"';
     if (mood === "happy") s += '<path d="M88 111 Q100 130 112 111 Z" fill="#C9485B" stroke="' + OL + '" stroke-width="3" stroke-linejoin="round"/><ellipse cx="100" cy="121" rx="6" ry="4.5" fill="#FF8FA3"/>';
@@ -442,12 +568,15 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     else s += '<path d="M89 111 Q94.5 118 100 111 Q105.5 118 111 111"' + m + '/>';
     s += '<circle cx="68" cy="106" r="8" fill="#FFADBF" opacity=".75"/><circle cx="132" cy="106" r="8" fill="#FFADBF" opacity=".75"/>';
     if (dirty > 1) s += '<ellipse cx="118" cy="62" rx="7" ry="5" fill="#A57A50" opacity=".5"/>';
-    // maltese top bow in favourite colour
-    if (breed === "maltese") s += '<path d="M100 44 L80 32 L82 56 Z M100 44 L120 32 L118 56 Z" fill="' + c.main + '"' + st.replace("3.5", "3") + '/><circle cx="100" cy="44" r="6" fill="' + c.deep + '" stroke="' + OL + '" stroke-width="3"/>';
+    if (wear.face) s += drawItem(wear.face, c, topY, rx, uid);
+    if (wear.head) s += drawItem(wear.head, c, topY, rx, uid);
+    else if (breed === "maltese") s += '<path d="M100 44 L80 32 L82 56 Z M100 44 L120 32 L118 56 Z" fill="' + c.main + '"' + st.replace("3.5", "3") + '/><circle cx="100" cy="44" r="6" fill="' + c.deep + '" stroke="' + OL + '" stroke-width="3"/>';
     s += '</g>';
-    // collar in favourite colour
-    s += '<path d="M60 134 Q100 160 140 134" stroke="' + OL + '" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M60 134 Q100 160 140 134" stroke="' + c.main + '" stroke-width="8" fill="none" stroke-linecap="round"/>';
-    s += '<circle cx="100" cy="151" r="7" fill="#FFD34D" stroke="' + OL + '" stroke-width="2.5"/><path d="M96 151 h8" stroke="' + OL + '" stroke-width="2" stroke-linecap="round"/>';
+    if (wear.neck) s += drawItem(wear.neck, c, topY, rx, uid);
+    else {
+      s += '<path d="M60 134 Q100 160 140 134" stroke="' + OL + '" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M60 134 Q100 160 140 134" stroke="' + c.main + '" stroke-width="8" fill="none" stroke-linecap="round"/>';
+      s += '<circle cx="100" cy="151" r="7" fill="#FFD34D" stroke="' + OL + '" stroke-width="2.5"/><path d="M96 151 h8" stroke="' + OL + '" stroke-width="2" stroke-linecap="round"/>';
+    }
     s += '</g></svg>';
     return s;
   }
@@ -478,7 +607,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     var cls = "";
     var old = $("dogWrap").querySelector(".dog");
     if (old) ["jump", "chomp", "shake"].forEach(function (k) { if (old.classList.contains(k)) cls += " " + k; });
-    $("dogWrap").innerHTML = dogSVG(state.breed, mood(), state.color, dirtLevel());
+    $("dogWrap").innerHTML = dogSVG(state.breed, mood(), state.color, dirtLevel(), state.wear);
     if (cls) $("dogWrap").querySelector(".dog").className.baseVal += cls;
   }
   function renderGauges() {
@@ -768,15 +897,73 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     var now = Date.now();
     state = { v: 1, breed: draft.breed, name: draft.name, color: draft.color,
       stats: { hunger: 70, clean: 80, mood: 75, energy: 85 },
-      hearts: 3, totalHearts: 3, sleeping: false, nightSleep: false, last: now, created: now };
+      hearts: 3, totalHearts: 3, owned: [], wear: {}, sleeping: false, nightSleep: false, last: now, created: now };
     save();
     $("setup").hidden = true;
     $("app").hidden = false;
     renderAll();
-    showModal('<h2>반가워요!</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0) + '</div><p>' + josa(state.name, "가") + ' 새 가족이 되었어요.<br>밥 주고, 씻기고, 같이 놀아 주세요.<br>강아지를 톡 누르면 쓰다듬을 수 있어요.</p><p style="color:var(--ink-soft);font-size:.9rem;margin:0">첫 만남 선물로 하트 3개를 받았어요</p>', "좋아요!");
+    showModal('<h2>반가워요!</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, state.wear) + '</div><p>' + josa(state.name, "가") + ' 새 가족이 되었어요.<br>밥 주고, 씻기고, 같이 놀아 주세요.<br>강아지를 톡 누르면 쓰다듬을 수 있어요.</p><p style="color:var(--ink-soft);font-size:.9rem;margin:0">첫 만남 선물로 하트 3개를 받았어요</p>', "좋아요!");
     sfx("bark2");
     checkNight();
   }
+
+  /* ================= wardrobe shop ================= */
+  var shopTab = "head", shopSel = null, shopNote = "";
+  function openShop() { shopSel = null; shopNote = ""; renderShop(); $("shop").hidden = false; $("shop").scrollTop = 0; }
+  function renderShop() {
+    var c = colorOf(state.color), tryWear = {}, k;
+    for (k in state.wear) tryWear[k] = state.wear[k];
+    var sel = shopSel ? itemOf(shopSel) : null;
+    if (sel) tryWear[sel.slot] = sel.id;
+    var html = '<div class="shop-head"><h1>옷 가게</h1><div class="heart-count"><svg viewBox="0 0 24 24"><path d="' + heartPath(12, 12, 7.5) + '" fill="#FF6B8E" stroke="#C94A6A" stroke-width="1.5"/></svg><span>' + state.hearts + '</span></div></div>';
+    html += '<div class="mirror"><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, tryWear) + '</div></div>';
+    html += '<div class="tabs" role="tablist">';
+    SLOTS.forEach(function (sl) { html += '<button class="tab" role="tab" data-tab="' + sl.key + '" aria-selected="' + (shopTab === sl.key) + '">' + sl.name + '</button>'; });
+    html += '</div><div class="items">';
+    var slot = null;
+    SLOTS.forEach(function (sl) { if (sl.key === shopTab) slot = sl; });
+    ITEMS.forEach(function (it) {
+      if (it.slot !== shopTab) return;
+      var owned = state.owned.indexOf(it.id) !== -1, worn = state.wear[it.slot] === it.id, w = {};
+      w[it.slot] = it.id;
+      var tag = worn ? '<span class="tag on">입는 중</span>' : owned ? '<span class="tag">내 옷장</span>' : '<span class="price"><svg viewBox="0 0 24 24"><path d="' + heartPath(12, 12, 7.5) + '" fill="#FF6B8E"/></svg>' + it.price + '</span>';
+      html += '<button class="item" data-item="' + it.id + '" aria-pressed="' + (shopSel === it.id) + '"><span class="thumb">' + dogSVG(state.breed, "normal", state.color, 0, w, slot.vb) + '</span><span class="nm">' + it.name + '</span>' + tag + '</button>';
+    });
+    html += '</div><div class="shop-bar">';
+    if (!sel) html += '<p class="hint">' + (shopNote || "입어 보고 싶은 옷을 눌러 보세요") + '</p>';
+    else {
+      var own = state.owned.indexOf(sel.id) !== -1, wearing = state.wear[sel.slot] === sel.id;
+      if (wearing) html += '<button class="btn sub-btn wide" id="shopTakeOff">' + sel.name + ' 벗기</button>';
+      else if (own) html += '<button class="btn wide" id="shopWear">' + sel.name + ' 입히기</button>';
+      else if (state.hearts >= sel.price) html += '<button class="btn wide" id="shopBuy">하트 ' + sel.price + '개로 사기</button>';
+      else html += '<button class="btn wide" disabled>하트가 ' + (sel.price - state.hearts) + '개 더 필요해요</button>';
+    }
+    html += '<button class="btn sub-btn" id="shopClose">다 골랐어요</button></div>';
+    $("shopInner").innerHTML = html;
+
+    $("shopInner").querySelectorAll("[data-tab]").forEach(function (b) {
+      b.addEventListener("click", function () { shopTab = b.dataset.tab; shopSel = null; shopNote = ""; renderShop(); });
+    });
+    $("shopInner").querySelectorAll("[data-item]").forEach(function (b) {
+      b.addEventListener("click", function () { shopSel = shopSel === b.dataset.item ? null : b.dataset.item; shopNote = ""; renderShop(); });
+    });
+    if ($("shopBuy")) $("shopBuy").onclick = function () {
+      state.hearts -= sel.price; state.owned.push(sel.id); state.wear[sel.slot] = sel.id;
+      save(); renderTop(); sfx("buy"); shopSel = null;
+      shopNote = sel.name + (hasFinal(sel.name) ? "을" : "를") + " 샀어요! 바로 입혀 줬어요";
+      renderShop();
+    };
+    if ($("shopWear")) $("shopWear").onclick = function () { state.wear[sel.slot] = sel.id; save(); shopSel = null; shopNote = sel.name + (hasFinal(sel.name) ? "을" : "를") + " 입혔어요"; renderShop(); };
+    if ($("shopTakeOff")) $("shopTakeOff").onclick = function () { state.wear[sel.slot] = null; save(); shopSel = null; shopNote = sel.name + (hasFinal(sel.name) ? "을" : "를") + " 벗었어요"; renderShop(); };
+    $("shopClose").onclick = closeShop;
+  }
+  function closeShop() {
+    $("shop").hidden = true;
+    renderDog();
+    var any = false; for (var k in state.wear) if (state.wear[k]) any = true;
+    if (any && !state.sleeping) { flash("happy", 1800); sfx("bark2"); say(["어때요? 예뻐요?", "새 옷이 마음에 들어요!", "멋지죠? 멍!"][Math.floor(Math.random() * 3)]); }
+  }
+  function hasFinal(word) { var code = word.charCodeAt(word.length - 1) - 0xAC00; return code >= 0 && code <= 11171 && code % 28 !== 0; }
 
   /* ================= settings ================= */
   function openSettings(confirmReset) {
@@ -1006,6 +1193,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       sleep:   function () { [784, 659, 523, 392].forEach(function (f, i) { tone(f, 0, .6, "sine", .1, i * .22); }); },
       wake:    function () { [392, 523, 659, 784].forEach(function (f, i) { tone(f, 0, .4, "triangle", .1, i * .1); }); bark(.45, 1.2); },
       snore:   function () { noise(.6, 300, .05, 0, 2, 500); },
+      buy:     function () { tone(988, 0, .12, "square", .05); tone(1319, 0, .5, "triangle", .14, .1); tone(1976, 0, .5, "sine", .1, .2); },
       pop:     function () { tone(700, 1000, .05, "sine", .08); }
     };
     function sfx(name) {
@@ -1024,25 +1212,27 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   document.addEventListener("visibilitychange", function () { if (document.hidden) Sound.pause(); else Sound.start(); });
   // soft tap sound for menu buttons (care buttons have their own sounds)
   document.addEventListener("click", function (e) {
-    if (e.target.closest && e.target.closest(".choice, .chip, .swatch, .btn, .ghost, #settingsBtn")) sfx("tap");
+    if (e.target.closest && e.target.closest(".choice, .chip, .swatch, .btn, .ghost, .tab, .item, #settingsBtn, #shopBtn")) sfx("tap");
   });
   document.querySelectorAll(".act").forEach(function (b) { b.addEventListener("click", function () { act(b.dataset.act); }); });
   $("dogWrap").addEventListener("click", pet);
   $("room").addEventListener("pointermove", rub);
   $("room").addEventListener("pointerdown", rub);
   $("settingsBtn").addEventListener("click", function () { openSettings(false); });
+  $("shopBtn").addEventListener("click", function (e) { e.stopPropagation(); openShop(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden && state) { advance(Date.now()); renderAll(); } });
   setInterval(tick, 5000);
   setInterval(function () { if (state) { checkNight(); idleTalk(); } }, 4000);
 
   if (state) {
+    state.owned = state.owned || []; state.wear = state.wear || {};
     var away = Date.now() - state.last;
     advance(Date.now());
     $("app").hidden = false;
     renderAll();
     if (away > 3 * 3600000) {
       state.hearts += 3; state.totalHearts += 3; save(); renderTop();
-      showModal('<h2>보고 싶었어요!</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0) + '</div><p>' + josa(state.name, "가") + ' 꼬리를 흔들며 기다리고 있었어요.</p><p style="color:var(--ink-soft);font-size:.9rem;margin:0">다시 와 줘서 하트 3개를 받았어요</p>', "나도 보고 싶었어!");
+      showModal('<h2>보고 싶었어요!</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, state.wear) + '</div><p>' + josa(state.name, "가") + ' 꼬리를 흔들며 기다리고 있었어요.</p><p style="color:var(--ink-soft);font-size:.9rem;margin:0">다시 와 줘서 하트 3개를 받았어요</p>', "나도 보고 싶었어!");
     }
     checkNight();
   } else {
