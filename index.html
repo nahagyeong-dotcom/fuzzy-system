@@ -71,6 +71,11 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   display: grid; place-items: center;
 }
 .icon-btn svg { width: 22px; height: 22px; }
+.music-btn .mute-line { display: none; }
+.music-btn[aria-pressed="false"] .mute-line { display: inline; }
+.music-btn[aria-pressed="false"] svg { opacity: .7; }
+.music-btn.playing svg { animation: bob 1.07s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-2px) rotate(-6deg); } }
 
 /* ---------- room ---------- */
 .room {
@@ -274,6 +279,9 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3 1.7-1.8 3.1-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z" fill="#FF6B8E" stroke="#C94A6A" stroke-width="1.5"/></svg>
       <span id="hearts">0</span>
     </div>
+    <button class="icon-btn music-btn" id="musicBtn" aria-label="배경음악" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#7A6A80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V5.5l10-2v12" /><circle cx="6.5" cy="17.5" r="2.5" fill="#7A6A80"/><circle cx="16.5" cy="15.5" r="2.5" fill="#7A6A80"/><path class="mute-line" d="M3.5 3.5l17 17" stroke="#FF7A6B" stroke-width="2.4"/></svg>
+    </button>
     <button class="icon-btn" id="settingsBtn" aria-label="설정">
       <svg viewBox="0 0 24 24" fill="none" stroke="#7A6A80" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg>
     </button>
@@ -494,6 +502,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     room.classList.toggle("sleeping", !!state.sleeping);
     room.classList.toggle("bathing", bathing);
     $("sleepLbl").textContent = state.sleeping ? "깨우기" : "재우기";
+    Music.setTrack(state.sleeping ? "night" : "day");
     document.querySelectorAll(".act").forEach(function (b) {
       var off = state.sleeping && b.dataset.act !== "sleep";
       b.setAttribute("aria-disabled", off ? "true" : "false");
@@ -807,7 +816,129 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     $("modalOk").onclick = function () { $("modal").hidden = true; };
   }
 
+  /* ================= background music ================= */
+  // Original tunes played with Web Audio (no audio files): a bouncy day song and a slow lullaby for bedtime.
+  // Browsers only allow sound after a tap, so music starts on the first touch.
+  var Music = (function () {
+    var MKEY = "mungmung-music";
+    var on = true;
+    try { on = localStorage.getItem(MKEY) !== "off"; } catch (e) {}
+    var ctx = null, master = null, timer = 0, track = "day", events = [], loopBeats = 32, spb = .5, loopStart = 0, idx = 0;
+
+    function midi(n) {
+      var m = /^([A-G])(#?)(\d)$/.exec(n);
+      return 12 * (+m[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0);
+    }
+    var CH = { C: ["C4", "E4", "G4"], F: ["F4", "A4", "C5"], G: ["G4", "B4", "D5"], Am: ["A4", "C5", "E5"] };
+    var BASS = { C: ["C3", "G2"], F: ["F2", "C3"], G: ["G2", "D3"], Am: ["A2", "E3"] };
+    var TRACKS = {
+      day: { bpm: 116, style: "bounce", chords: ["C", "F", "G", "C", "Am", "F", "G", "C"], mel: [
+        "E5 1 G5 .5 E5 .5 C5 1 G4 1", "A4 1 C5 .5 F5 .5 E5 1 D5 1", "B4 .5 D5 .5 G5 1 F5 .5 E5 .5 D5 1", "E5 1.5 C5 .5 C5 2",
+        "A4 .5 C5 .5 E5 1 A5 1 G5 1", "F5 .5 E5 .5 D5 1 C5 1 A4 1", "B4 1 D5 .5 E5 .5 F5 1 D5 1", "C5 3 - 1"] },
+      night: { bpm: 70, style: "lull", chords: ["C", "Am", "F", "G", "C", "F", "G", "C"], mel: [
+        "G4 2 E5 1 D5 1", "C5 2 A4 2", "A4 1 C5 1 F5 1 E5 1", "D5 4",
+        "E5 2 G5 1 E5 1", "F5 2 A4 2", "B4 1 D5 1 G4 2", "C5 4"] }
+    };
+    function build(name) {
+      var t = TRACKS[name], ev = [];
+      t.chords.forEach(function (c, bar) {
+        var b0 = bar * 4, tok = t.mel[bar].split(" "), at = b0;
+        for (var i = 0; i < tok.length; i += 2) {
+          var d = +tok[i + 1];
+          if (tok[i] !== "-") ev.push({ t: at, d: d, m: midi(tok[i]), i: "mel" });
+          at += d;
+        }
+        if (t.style === "bounce") {
+          ev.push({ t: b0, d: 1, m: midi(BASS[c][0]), i: "bass" }, { t: b0 + 2, d: 1, m: midi(BASS[c][1]), i: "bass" });
+          [1, 3].forEach(function (k) { CH[c].forEach(function (n) { ev.push({ t: b0 + k, d: .5, m: midi(n), i: "chord" }); }); });
+        } else {
+          ev.push({ t: b0, d: 4, m: midi(BASS[c][0]), i: "bass" });
+          CH[c].concat([CH[c][1]]).forEach(function (n, k) { ev.push({ t: b0 + k, d: 1, m: midi(n), i: "arp" }); });
+        }
+      });
+      ev.sort(function (a, b) { return a.t - b.t; });
+      events = ev; loopBeats = t.chords.length * 4; spb = 60 / t.bpm;
+    }
+    function voice(time, m, beats, kind) {
+      var f = 440 * Math.pow(2, (m - 69) / 12), len, peak, type;
+      if (kind === "mel") { type = "triangle"; peak = .2; len = Math.max(.35, beats * spb * .95); }
+      else if (kind === "bass") { type = "sine"; peak = .22; len = beats * spb * .9; }
+      else if (kind === "chord") { type = "triangle"; peak = .045; len = .16; }
+      else { type = "sine"; peak = .07; len = spb * 1.6; }
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0, time);
+      g.gain.linearRampToValueAtTime(peak, time + .012);
+      g.gain.exponentialRampToValueAtTime(.0008, time + len);
+      o.connect(g); g.connect(master);
+      o.start(time); o.stop(time + len + .05);
+      if (kind === "mel") { // music-box sparkle one octave up
+        var o2 = ctx.createOscillator(), g2 = ctx.createGain();
+        o2.type = "sine"; o2.frequency.value = f * 2;
+        g2.gain.setValueAtTime(0, time);
+        g2.gain.linearRampToValueAtTime(peak * .35, time + .008);
+        g2.gain.exponentialRampToValueAtTime(.0008, time + Math.min(len, .5));
+        o2.connect(g2); g2.connect(master);
+        o2.start(time); o2.stop(time + len + .05);
+      }
+    }
+    function pump() {
+      if (!ctx || !events.length) return;
+      var ahead = ctx.currentTime + .3;
+      for (var guard = 0; guard < 200; guard++) {
+        var ev = events[idx], t = loopStart + ev.t * spb;
+        if (t > ahead) break;
+        if (t >= ctx.currentTime - .02) voice(t, ev.m, ev.d, ev.i);
+        idx++;
+        if (idx >= events.length) { idx = 0; loopStart += loopBeats * spb; }
+      }
+    }
+    function restartLoop() { idx = 0; loopStart = ctx.currentTime + .15; }
+    function updateBtn() {
+      var b = $("musicBtn");
+      b.setAttribute("aria-pressed", String(on));
+      b.setAttribute("aria-label", on ? "배경음악 끄기" : "배경음악 켜기");
+      b.classList.toggle("playing", !!(on && ctx && ctx.state === "running"));
+    }
+    function start() {
+      if (!on || document.hidden) return;
+      try {
+        if (!ctx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          ctx = new AC();
+          master = ctx.createGain(); master.gain.value = .5; master.connect(ctx.destination);
+          build(track); restartLoop();
+        }
+        if (ctx.state === "suspended") ctx.resume().then(function () { restartLoop(); updateBtn(); });
+        if (!timer) timer = setInterval(pump, 80);
+      } catch (e) {}
+      updateBtn();
+    }
+    function stop() {
+      if (timer) { clearInterval(timer); timer = 0; }
+      if (ctx && ctx.state === "running") ctx.suspend();
+      updateBtn();
+    }
+    function setTrack(name) {
+      if (name === track) return;
+      track = name;
+      if (ctx) { build(track); restartLoop(); }
+    }
+    function toggle() {
+      on = !on;
+      try { localStorage.setItem(MKEY, on ? "on" : "off"); } catch (e) {}
+      if (on) start(); else stop();
+      updateBtn();
+    }
+    updateBtn();
+    return { start: start, stop: stop, toggle: toggle, setTrack: setTrack };
+  })();
+
   /* ================= wiring ================= */
+  $("musicBtn").addEventListener("click", function (e) { e.stopPropagation(); Music.toggle(); });
+  ["pointerdown", "keydown"].forEach(function (t) { document.addEventListener(t, function () { Music.start(); }); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) Music.stop(); else Music.start(); });
   document.querySelectorAll(".act").forEach(function (b) { b.addEventListener("click", function () { act(b.dataset.act); }); });
   $("dogWrap").addEventListener("click", pet);
   $("room").addEventListener("pointermove", rub);
