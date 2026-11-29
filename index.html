@@ -121,7 +121,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 
 .dog-wrap {
   position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%);
-  width: min(62%, 300px); aspect-ratio: 1; z-index: 2;
+  width: var(--dw); aspect-ratio: 1; z-index: 2;
   cursor: pointer;
 }
 .dog-wrap svg { width: 100%; height: 100%; overflow: visible; display: block; }
@@ -134,7 +134,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 .dog.sleep { animation: breathe 4.5s ease-in-out infinite; }
 
 .bubble {
-  position: absolute; left: 50%; bottom: calc(7% + min(62%, 300px) * .92 + 4px);
+  position: absolute; left: 50%; bottom: calc(7% + var(--dw) * .92 + 4px);
   transform: translateX(-50%) scale(.8); opacity: 0;
   background: var(--paper); border-radius: 18px; padding: 8px 14px;
   font-family: var(--font-display); font-size: 1.05rem; white-space: nowrap; max-width: 92%;
@@ -302,6 +302,25 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 .g-reward { font-family: var(--font-display); color: #C94A6A; font-size: 1.15rem; }
 .wide-btn { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .wide-btn small { font-family: var(--font-body); font-size: .82rem; color: var(--ink-soft); }
+.room { --dw: min(62%, 300px); }
+.room.s0 { --dw: min(50%, 240px); }
+.room.s1 { --dw: min(56%, 270px); }
+.who { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; }
+.who .level::after { content: " ›"; }
+.grow-card .eyebrow { margin: 0; font-family: var(--font-display); color: var(--fav-deep); letter-spacing: .05em; }
+.grow-card p { margin: 0; }
+.grow-card .small { font-size: .85rem; color: var(--ink-soft); }
+.grow-row { display: flex; align-items: flex-end; justify-content: center; gap: 6px; width: 100%; }
+.grow-row > div:not(.arrow) { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .85rem; color: var(--ink-soft); }
+.grow-row svg { width: 100%; max-width: 130px; aspect-ratio: 1; overflow: visible; }
+.grow-row .now span { font-family: var(--font-display); color: var(--fav-deep); font-size: 1rem; }
+.grow-row .arrow { font-family: var(--font-display); font-size: 1.8rem; color: var(--fav-deep); padding-bottom: 40px; }
+.grow-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+.grow-steps .step { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 16px; font-size: .82rem; color: var(--ink-soft); }
+.grow-steps .step svg { width: 100%; aspect-ratio: 1; overflow: visible; }
+.grow-steps .step.cur { background: var(--fav-soft); color: var(--ink); font-family: var(--font-display); font-size: .95rem; }
+.grow-steps .step.locked svg { filter: brightness(0) opacity(.18); }
+.grow-bar { width: 100%; }
 .modal { position: fixed; inset: 0; z-index: 30; background: rgba(74,59,79,.45); display: grid; place-items: center; padding: 20px; }
 .modal .card { max-width: 360px; width: 100%; text-align: center; align-items: center; animation: popIn .3s ease-out; }
 .modal .card h2 { font-size: 1.7rem; }
@@ -330,10 +349,10 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 
 <div class="app" id="app" hidden>
   <header class="topbar">
-    <div class="grow">
+    <button class="grow who" id="whoBtn" type="button" aria-label="성장 기록 보기">
       <div class="pet-name" id="petName">콩이</div>
       <div class="level" id="level">친밀도 Lv.1</div>
-    </div>
+    </button>
     <div class="heart-count" id="heartCount" aria-label="하트">
       <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3 1.7-1.8 3.1-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z" fill="#FF6B8E" stroke="#C94A6A" stroke-width="1.5"/></svg>
       <span id="hearts">0</span>
@@ -557,13 +576,20 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 
   /* ================= dog drawing ================= */
   var svgUid = 0;
-  function dogSVG(breed, mood, colorId, dirty, wear, vb) {
+  function dogSVG(breed, mood, colorId, dirty, wear, vb, stage) {
     var b = BREEDS[breed] || BREEDS.maltese, c = colorOf(colorId);
     wear = wear || {};
     var uid = ++svgUid, topY = breed === "poodle" ? 22 : 38;
     var st = ' stroke="' + OL + '" stroke-width="3.5" stroke-linejoin="round"';
     var s = '<svg viewBox="' + (vb || "0 0 200 200") + '" aria-hidden="true"><g class="dog' + (mood === "happy" ? " wag" : "") + (mood === "sleep" ? " sleep" : "") + '">';
     var rx = breed === "corgi" ? 58 : 48;
+    // growth stage: baby = small body, big head and eyes; grown-up = longer body, smaller head
+    if (stage == null) stage = 1;
+    var bs = [.8, .92, 1.06][stage], hs = [1.08, 1, .92][stage], er = [9, 7.5, 6.8][stage];
+    var neckY = 190 - 52 * bs;
+    var bodyT = 'translate(100 190) scale(' + bs + ') translate(-100 -190)';
+    var headT = 'translate(100 ' + neckY.toFixed(1) + ') scale(' + hs + ') translate(-100 -138)';
+    s += '<g transform="' + bodyT + '">';
     if (wear.body === "cape") s += drawItem("cape", c, topY, rx, uid);
     // tail
     s += '<g class="tail">';
@@ -579,7 +605,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     s += '<ellipse cx="78" cy="' + py + '" rx="14" ry="9" fill="' + b.fur + '"' + st + '/><ellipse cx="122" cy="' + py + '" rx="14" ry="9" fill="' + b.fur + '"' + st + '/>';
     if (dirty > 0) s += '<ellipse cx="72" cy="152" rx="9" ry="6" fill="#A57A50" opacity=".55"/><ellipse cx="128" cy="166" rx="7" ry="5" fill="#A57A50" opacity=".55"/>';
 
-    s += '<g class="head-g">';
+    s += '</g><g transform="' + headT + '"><g class="head-g">';
     if (b.ears === "point") {
       s += '<path d="M56 64 L66 22 L94 46 Z" fill="' + b.fur + '"' + st + '/><path d="M144 64 L134 22 L106 46 Z" fill="' + b.fur + '"' + st + '/>';
       s += '<path d="M64 54 L68 34 L84 47 Z" fill="' + b.muzzle + '"/><path d="M136 54 L132 34 L116 47 Z" fill="' + b.muzzle + '"/>';
@@ -598,7 +624,8 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     if (mood === "happy") s += '<path d="M71 88 Q80 77 89 88"' + e + '/><path d="M111 88 Q120 77 129 88"' + e + '/>';
     else if (mood === "sleep") s += '<path d="M71 85 Q80 93 89 85"' + e + '/><path d="M111 85 Q120 93 129 85"' + e + '/>';
     else {
-      s += '<circle cx="80" cy="85" r="7.5" fill="' + OL + '"/><circle cx="120" cy="85" r="7.5" fill="' + OL + '"/><circle cx="82.5" cy="82" r="2.6" fill="#fff"/><circle cx="122.5" cy="82" r="2.6" fill="#fff"/>';
+      s += '<circle cx="80" cy="85" r="' + er + '" fill="' + OL + '"/><circle cx="120" cy="85" r="' + er + '" fill="' + OL + '"/><circle cx="' + (80 + er * .35) + '" cy="' + (85 - er * .4) + '" r="' + (er * .36).toFixed(1) + '" fill="#fff"/><circle cx="' + (120 + er * .35) + '" cy="' + (85 - er * .4) + '" r="' + (er * .36).toFixed(1) + '" fill="#fff"/>';
+      if (stage === 0) s += '<circle cx="76" cy="89" r="1.6" fill="#fff"/><circle cx="116" cy="89" r="1.6" fill="#fff"/>';
       if (mood === "sad") s += '<path d="M69 70 L88 75" ' + e.replace("4.5", "3.5") + '/><path d="M131 70 L112 75" ' + e.replace("4.5", "3.5") + '/>';
     }
     s += '<ellipse cx="100" cy="101" rx="8.5" ry="6" fill="' + OL + '"/><ellipse cx="97.5" cy="99" rx="2.6" ry="1.6" fill="#fff" opacity=".8"/>';
@@ -612,13 +639,13 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     if (wear.face) s += drawItem(wear.face, c, topY, rx, uid);
     if (wear.head) s += drawItem(wear.head, c, topY, rx, uid);
     else if (breed === "maltese") s += '<path d="M100 44 L80 32 L82 56 Z M100 44 L120 32 L118 56 Z" fill="' + c.main + '"' + st.replace("3.5", "3") + '/><circle cx="100" cy="44" r="6" fill="' + c.deep + '" stroke="' + OL + '" stroke-width="3"/>';
-    s += '</g>';
+    s += '</g></g><g transform="' + bodyT + '">';
     if (wear.neck) s += drawItem(wear.neck, c, topY, rx, uid);
     else {
       s += '<path d="M60 134 Q100 160 140 134" stroke="' + OL + '" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M60 134 Q100 160 140 134" stroke="' + c.main + '" stroke-width="8" fill="none" stroke-linecap="round"/>';
       s += '<circle cx="100" cy="151" r="7" fill="#FFD34D" stroke="' + OL + '" stroke-width="2.5"/><path d="M96 151 h8" stroke="' + OL + '" stroke-width="2" stroke-linecap="round"/>';
     }
-    s += '</g></svg>';
+    s += '</g></g></svg>';
     return s;
   }
 
@@ -648,7 +675,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     var cls = "";
     var old = $("dogWrap").querySelector(".dog");
     if (old) ["jump", "chomp", "shake"].forEach(function (k) { if (old.classList.contains(k)) cls += " " + k; });
-    $("dogWrap").innerHTML = dogSVG(state.breed, mood(), state.color, dirtLevel(), state.wear);
+    $("dogWrap").innerHTML = dogSVG(state.breed, mood(), state.color, dirtLevel(), state.wear, null, stageNow());
     if (cls) $("dogWrap").querySelector(".dog").className.baseVal += cls;
   }
   function renderGauges() {
@@ -664,7 +691,8 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     $("hearts").textContent = state.hearts;
     var lv = Math.floor(state.totalHearts / HEARTS_PER_LEVEL) + 1;
     var left = HEARTS_PER_LEVEL - (state.totalHearts % HEARTS_PER_LEVEL);
-    $("level").textContent = "친밀도 Lv." + lv + " · 다음 레벨까지 하트 " + left + "개";
+    $("level").textContent = STAGES[stageNow()].name + " · 친밀도 Lv." + lv;
+    $("room").classList.remove("s0", "s1", "s2"); $("room").classList.add("s" + stageNow());
   }
   function renderRoom() {
     var room = $("room");
@@ -698,6 +726,44 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     var r = $("room").getBoundingClientRect(), d = $("dogWrap").getBoundingClientRect();
     return { x: d.left - r.left + d.width / 2, y: d.top - r.top + d.height * .3 };
   }
+  var STAGES = [
+    { name: "아기 강아지", at: 0 },
+    { name: "꼬마 강아지", at: 40 },
+    { name: "다 큰 강아지", at: 120 }
+  ];
+  function stageOf(total) { return total >= STAGES[2].at ? 2 : total >= STAGES[1].at ? 1 : 0; }
+  function stageNow() { return state ? stageOf(state.totalHearts) : 0; }
+  function checkGrowth() {
+    var now = stageNow();
+    if (now <= (state.stage || 0)) return;
+    var from = state.stage || 0;
+    state.stage = now; save();
+    setTimeout(function () {
+      renderAll();
+      sfx("levelup"); setTimeout(function () { sfx("bark2"); }, 700);
+      $("modal").innerHTML = '<div class="card grow-card"><p class="eyebrow">축하해요!</p><h2>' + josa(state.name, "가") + '<br>' + STAGES[now].name + '로 자랐어요!</h2>' +
+        '<div class="grow-row"><div class="was">' + dogSVG(state.breed, "normal", state.color, 0, state.wear, null, from) + '<span>' + STAGES[from].name + '</span></div><div class="arrow">→</div>' +
+        '<div class="now">' + dogSVG(state.breed, "happy", state.color, 0, state.wear, null, now) + '<span>' + STAGES[now].name + '</span></div></div>' +
+        '<p>' + (now === 2 ? "늠름하게 다 컸어요. 앞으로도 함께해요!" : "몸도 조금 커지고 다리도 튼튼해졌어요.") + '</p>' +
+        '<button class="btn" id="growOk" style="width:100%">우와!</button></div>';
+      $("modal").hidden = false;
+      $("growOk").onclick = function () { $("modal").hidden = true; };
+    }, 1300);
+  }
+  function showGrowth() {
+    var now = stageNow(), html = '<div class="card grow-card"><h2>' + josa(state.name, "의") + ' 성장 기록</h2><div class="grow-steps">';
+    STAGES.forEach(function (st, i) {
+      html += '<div class="step' + (i === now ? " cur" : "") + (i > now ? " locked" : "") + '">' + dogSVG(state.breed, i === now ? "happy" : "normal", state.color, 0, state.wear, null, i) + '<span>' + st.name + '</span></div>';
+    });
+    html += '</div>';
+    if (now < 2) {
+      var next = STAGES[now + 1], have = state.totalHearts - STAGES[now].at, need = next.at - STAGES[now].at;
+      html += '<div class="bar grow-bar"><i style="width:' + Math.min(100, have / need * 100) + '%"></i></div><p>' + next.name + '까지 하트 ' + (next.at - state.totalHearts) + '개 더 모아요</p>';
+    } else html += '<p>다 컸어요! 지금까지 하트를 ' + state.totalHearts + '개나 모았어요</p>';
+    html += '<p class="small">돌봐 주고 놀아 줄 때마다 받는 하트로 자라요. 옷 가게에서 하트를 써도 성장은 줄지 않아요.</p><button class="btn" id="growOk" style="width:100%">닫기</button></div>';
+    $("modal").innerHTML = html; $("modal").hidden = false;
+    $("growOk").onclick = function () { $("modal").hidden = true; };
+  }
   function giveHearts(n) {
     var lvBefore = Math.floor(state.totalHearts / HEARTS_PER_LEVEL);
     state.hearts += n; state.totalHearts += n;
@@ -708,6 +774,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     fx("+" + n + " 💖", "plus float", p.x, p.y - 10);
     var hc = $("heartCount"); hc.classList.remove("pop"); void hc.offsetWidth; hc.classList.add("pop");
     renderTop(); save();
+    checkGrowth();
   }
   function flash(m, ms) {
     clearTimeout(tempMoodTimer); tempMood = m; renderDog();
@@ -873,12 +940,12 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     if (n === 1) {
       html += '<h1>어떤 강아지와 함께할까요?</h1><p class="sub">마음에 드는 친구를 골라 주세요</p><div class="breeds">';
       Object.keys(BREEDS).forEach(function (k) {
-        html += '<button class="choice" data-breed="' + k + '" aria-pressed="' + (draft.breed === k) + '">' + dogSVG(k, "happy", draft.color, 0) + '<span class="nm">' + BREEDS[k].name + '</span><span class="ds">' + BREEDS[k].desc + '</span></button>';
+        html += '<button class="choice" data-breed="' + k + '" aria-pressed="' + (draft.breed === k) + '">' + dogSVG(k, "happy", draft.color, 0, null, null, 0) + '<span class="nm">' + BREEDS[k].name + '</span><span class="ds">' + BREEDS[k].desc + '</span></button>';
       });
       html += '</div><div class="nav"><button class="btn" id="next1">다음</button></div>';
     } else if (n === 2) {
       html += '<h1>이름을 지어 주세요</h1><p class="sub">' + BREEDS[draft.breed].name + ' 친구의 이름이에요</p>';
-      html += '<div class="preview">' + dogSVG(draft.breed, "normal", draft.color, 0) + '</div><div class="names">';
+      html += '<div class="preview">' + dogSVG(draft.breed, "normal", draft.color, 0, null, null, 0) + '</div><div class="names">';
       namePool.forEach(function (nm) { html += '<button class="chip" data-name="' + nm + '" aria-pressed="' + (draft.name === nm) + '">' + nm + '</button>'; });
       html += '</div><button class="ghost" id="moreNames">다른 이름 보기</button>';
       var own = namePool.indexOf(draft.name) === -1 ? draft.name : "";
@@ -886,7 +953,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       html += '<div class="nav"><button class="btn sub-btn" id="back2">이전</button><button class="btn" id="next2"' + (draft.name ? "" : " disabled") + '>다음</button></div>';
     } else {
       html += '<h1>좋아하는 색을 골라 주세요</h1><p class="sub">' + escapeHtml(draft.name) + '의 방과 목걸이가 이 색으로 바뀌어요</p>';
-      html += '<div class="preview" id="colorPreview">' + dogSVG(draft.breed, "happy", draft.color, 0) + '</div><div class="colors">';
+      html += '<div class="preview" id="colorPreview">' + dogSVG(draft.breed, "happy", draft.color, 0, null, null, 0) + '</div><div class="colors">';
       COLORS.forEach(function (c) { html += '<button class="swatch" data-color="' + c.id + '" aria-pressed="' + (draft.color === c.id) + '"><i style="background:' + c.main + '"></i>' + c.name + '</button>'; });
       html += '</div><div class="nav"><button class="btn sub-btn" id="back3">이전</button><button class="btn" id="startBtn">' + josa(draft.name, "와") + ' 시작하기</button></div>';
     }
@@ -929,7 +996,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   function josa(name, pair) {
     var code = name.charCodeAt(name.length - 1) - 0xAC00;
     var hasFinal = code >= 0 && code <= 11171 && code % 28 !== 0;
-    var p = { "가": ["가", "이"], "와": ["와", "과"] }[pair];
+    var p = { "가": ["가", "이"], "와": ["와", "과"], "의": ["의", "의"] }[pair];
     return escapeHtml(name) + (hasFinal ? p[1] : p[0]);
   }
   function escapeHtml(t) { return String(t).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
@@ -938,12 +1005,12 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     var now = Date.now();
     state = { v: 1, breed: draft.breed, name: draft.name, color: draft.color,
       stats: { hunger: 70, clean: 80, mood: 75, energy: 85 },
-      hearts: 3, totalHearts: 3, owned: [], wear: {}, sleeping: false, nightSleep: false, last: now, created: now };
+      hearts: 3, totalHearts: 3, owned: [], wear: {}, stage: 0, sleeping: false, nightSleep: false, last: now, created: now };
     save();
     $("setup").hidden = true;
     $("app").hidden = false;
     renderAll();
-    showModal('<h2>반가워요!</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, state.wear) + '</div><p>' + josa(state.name, "가") + ' 새 가족이 되었어요.<br>밥 주고, 씻기고, 같이 놀아 주세요.<br>강아지를 톡 누르면 쓰다듬을 수 있어요.</p><p style="color:var(--ink-soft);font-size:.9rem;margin:0">첫 만남 선물로 하트 3개를 받았어요</p>', "좋아요!");
+    showModal('<h2>반가워요!</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, state.wear, null, stageNow()) + '</div><p>' + josa(state.name, "가") + ' 새 가족이 되었어요.<br>밥 주고, 씻기고, 같이 놀아 주세요.<br>강아지를 톡 누르면 쓰다듬을 수 있어요.</p><p style="color:var(--ink-soft);font-size:.9rem;margin:0">첫 만남 선물로 하트 3개를 받았어요</p>', "좋아요!");
     sfx("bark2");
     checkNight();
   }
@@ -957,7 +1024,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     var sel = shopSel ? itemOf(shopSel) : null;
     if (sel) tryWear[sel.slot] = sel.id;
     var html = '<div class="shop-head"><h1>옷 가게</h1><div class="heart-count"><svg viewBox="0 0 24 24"><path d="' + heartPath(12, 12, 7.5) + '" fill="#FF6B8E" stroke="#C94A6A" stroke-width="1.5"/></svg><span>' + state.hearts + '</span></div></div>';
-    html += '<div class="mirror"><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, tryWear) + '</div></div>';
+    html += '<div class="mirror"><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, tryWear, null, stageNow()) + '</div></div>';
     html += '<div class="tabs" role="tablist">';
     SLOTS.forEach(function (sl) { html += '<button class="tab" role="tab" data-tab="' + sl.key + '" aria-selected="' + (shopTab === sl.key) + '">' + sl.name + '</button>'; });
     html += '</div><div class="items">';
@@ -1011,7 +1078,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   // Golden ball = 3 points; a bee makes the dog dizzy for a moment (no points lost).
   function showPlayMenu() {
     if (state.stats.energy < 30) { sfx("nope"); say("너무 졸려서 못 놀겠어요… 재워주세요"); return; }
-    $("modal").innerHTML = '<div class="card"><h2>뭐 하고 놀까요?</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, state.wear) + '</div>' +
+    $("modal").innerHTML = '<div class="card"><h2>뭐 하고 놀까요?</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, state.wear, null, stageNow()) + '</div>' +
       '<button class="btn wide-btn" id="pmGame">공 물어오기 게임<small>30초 동안 공 받기 · 하트 많이!</small></button>' +
       '<button class="btn sub-btn wide-btn" id="pmToss">공 던져 주기<small>금방 끝나요</small></button>' +
       '<button class="ghost" id="pmCancel">나중에 할래요</button></div>';
@@ -1034,7 +1101,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       return img;
     }
     function makeSprites() {
-      ["happy", "normal", "sad"].forEach(function (m) { sprites[m] = svgImg(dogSVG(state.breed, m, state.color, 0, state.wear)); });
+      ["happy", "normal", "sad"].forEach(function (m) { sprites[m] = svgImg(dogSVG(state.breed, m, state.color, 0, state.wear, null, stageNow())); });
     }
     function resize() {
       var r = $("gStage").getBoundingClientRect();
@@ -1570,19 +1637,21 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   $("settingsBtn").addEventListener("click", function () { openSettings(false); });
   $("shopBtn").addEventListener("click", function (e) { e.stopPropagation(); openShop(); });
   Game.init();
+  $("whoBtn").addEventListener("click", function () { sfx("tap"); showGrowth(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden && state) { advance(Date.now()); renderAll(); } });
   setInterval(tick, 5000);
   setInterval(function () { if (state) { checkNight(); idleTalk(); } }, 4000);
 
   if (state) {
     state.owned = state.owned || []; state.wear = state.wear || {};
+    if (state.stage == null) state.stage = stageOf(state.totalHearts);
     var away = Date.now() - state.last;
     advance(Date.now());
     $("app").hidden = false;
     renderAll();
     if (away > 3 * 3600000) {
       state.hearts += 3; state.totalHearts += 3; save(); renderTop();
-      showModal('<h2>보고 싶었어요!</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, state.wear) + '</div><p>' + josa(state.name, "가") + ' 꼬리를 흔들며 기다리고 있었어요.</p><p style="color:var(--ink-soft);font-size:.9rem;margin:0">다시 와 줘서 하트 3개를 받았어요</p>', "나도 보고 싶었어!");
+      showModal('<h2>보고 싶었어요!</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, state.wear, null, stageNow()) + '</div><p>' + josa(state.name, "가") + ' 꼬리를 흔들며 기다리고 있었어요.</p><p style="color:var(--ink-soft);font-size:.9rem;margin:0">다시 와 줘서 하트 3개를 받았어요</p>', "나도 보고 싶었어!");
     }
     checkNight();
   } else {
