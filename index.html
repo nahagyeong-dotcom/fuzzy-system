@@ -502,7 +502,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     room.classList.toggle("sleeping", !!state.sleeping);
     room.classList.toggle("bathing", bathing);
     $("sleepLbl").textContent = state.sleeping ? "깨우기" : "재우기";
-    Music.setTrack(state.sleeping ? "night" : "day");
+    Sound.setTrack(state.sleeping ? "night" : "day");
     document.querySelectorAll(".act").forEach(function (b) {
       var off = state.sleeping && b.dataset.act !== "sleep";
       b.setAttribute("aria-disabled", off ? "true" : "false");
@@ -529,7 +529,11 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     return { x: d.left - r.left + d.width / 2, y: d.top - r.top + d.height * .3 };
   }
   function giveHearts(n) {
+    var lvBefore = Math.floor(state.totalHearts / HEARTS_PER_LEVEL);
     state.hearts += n; state.totalHearts += n;
+    if (Math.floor(state.totalHearts / HEARTS_PER_LEVEL) > lvBefore) {
+      setTimeout(function () { sfx("levelup"); say("친밀도 레벨 업! Lv." + (Math.floor(state.totalHearts / HEARTS_PER_LEVEL) + 1), 3000); }, 450);
+    } else setTimeout(function () { sfx("heart"); }, 120);
     var p = dogCenter();
     fx("+" + n + " 💖", "plus float", p.x, p.y - 10);
     var hc = $("heartCount"); hc.classList.remove("pop"); void hc.offsetWidth; hc.classList.add("pop");
@@ -551,21 +555,21 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   function act(kind) {
     if (busy || bathing) return;
     advance(Date.now());
-    if (state.sleeping && kind !== "sleep") { say("쿨쿨… 지금은 자는 중이에요"); return; }
+    if (state.sleeping && kind !== "sleep") { sfx("snore"); say("쿨쿨… 지금은 자는 중이에요"); return; }
     if (kind === "feed") feed();
     else if (kind === "bath") startBath();
     else if (kind === "play") play();
     else if (kind === "sleep") toggleSleep();
   }
   function feed() {
-    if (state.stats.hunger >= 95) { say("배불러요! 나중에 먹을래요"); return; }
+    if (state.stats.hunger >= 95) { sfx("nope"); say("배불러요! 나중에 먹을래요"); return; }
     busy = true;
     var bowl = document.createElement("div");
     bowl.className = "bowl";
     bowl.innerHTML = '<svg viewBox="0 0 70 40"><path d="M4 14h62c0 14-14 22-31 22S4 28 4 14z" fill="' + colorOf(state.color).main + '" stroke="' + OL + '" stroke-width="3" stroke-linejoin="round"/><ellipse cx="35" cy="14" rx="31" ry="7" fill="#C9874A" stroke="' + OL + '" stroke-width="3"/><circle cx="26" cy="11" r="4" fill="#8E5A2E"/><circle cx="38" cy="10" r="4" fill="#8E5A2E"/><circle cx="46" cy="13" r="3.5" fill="#8E5A2E"/></svg>';
     $("room").appendChild(bowl);
     flash("happy", 1600);
-    animateDog("chomp", 1250);
+    animateDog("chomp", 1250); sfx("chomp");
     say(["냠냠! 맛있어요", "와앙~ 최고의 밥!", "냠냠냠, 고마워요"][Math.floor(Math.random() * 3)]);
     setTimeout(function () {
       bowl.remove();
@@ -574,14 +578,15 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     }, 1300);
   }
   function play() {
-    if (state.stats.energy < 30) { say("너무 졸려서 못 놀겠어요… 재워주세요"); return; }
+    if (state.stats.energy < 30) { sfx("nope"); say("너무 졸려서 못 놀겠어요… 재워주세요"); return; }
     busy = true;
     var ball = document.createElement("div");
     ball.className = "ball";
     ball.innerHTML = '<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="#D9F26B" stroke="' + OL + '" stroke-width="2.5"/><path d="M6 9c6 3 6 13 0 16M28 9c-6 3-6 13 0 16" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>';
     $("room").appendChild(ball);
-    flash("happy", 2000);
-    setTimeout(function () { animateDog("jump", 1100); say("멍! 멍! 공이다!"); }, 250);
+    flash("happy", 2000); sfx("throwb");
+    setTimeout(function () { animateDog("jump", 1100); say("멍! 멍! 공이다!"); sfx("bark2"); }, 250);
+    setTimeout(function () { sfx("boing"); }, 900);
     setTimeout(function () {
       ball.remove();
       bump("mood", 25); bump("energy", -8); bump("hunger", -4);
@@ -590,12 +595,12 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   }
   function toggleSleep() {
     if (state.sleeping) {
-      if (isNight()) { say("지금은 밤이에요. 내일 아침에 만나요!"); return; }
+      if (isNight()) { sfx("snore"); say("지금은 밤이에요. 내일 아침에 만나요!"); return; }
       state.sleeping = false; state.nightSleep = false;
-      renderAll(); flash("happy", 1500); say("잘 잤다! 좋은 아침이에요"); save();
+      renderAll(); flash("happy", 1500); sfx("wake"); say("잘 잤다! 좋은 아침이에요"); save();
     } else {
       state.sleeping = true;
-      renderAll(); say("포근해요… 잘 자요"); save();
+      renderAll(); sfx("sleep"); say("포근해요… 잘 자요"); save();
       if (state.stats.energy < 90) giveHearts(1);
     }
   }
@@ -603,14 +608,14 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   /* bath: rub the dog to make bubbles */
   var bathGain = 0, lastRub = 0;
   function startBath() {
-    if (state.stats.clean >= 96) { say("벌써 반짝반짝 깨끗해요!"); return; }
+    if (state.stats.clean >= 96) { sfx("nope"); say("벌써 반짝반짝 깨끗해요!"); return; }
     bathing = true; bathGain = 0;
     var hint = document.createElement("div");
     hint.className = "bath-hint"; hint.id = "bathHint";
     hint.innerHTML = '<span>강아지를 문질러 주세요</span><button type="button" id="bathDone">다 씻었어요</button>';
     $("room").appendChild(hint);
     $("bathDone").addEventListener("click", function (e) { e.stopPropagation(); endBath(); });
-    say("간지러워요~ 히히");
+    sfx("splash"); say("간지러워요~ 히히");
     renderRoom();
   }
   function rub(ev) {
@@ -621,6 +626,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     var r = $("room").getBoundingClientRect(), d = $("dogWrap").getBoundingClientRect();
     var x = ev.clientX, y = ev.clientY;
     if (x < d.left || x > d.right || y < d.top || y > d.bottom) return;
+    sfx("bubble");
     fx("", "bubble-fx", x - r.left - 11 + (Math.random() * 20 - 10), y - r.top - 11 + (Math.random() * 20 - 10));
     bump("clean", 1.6); bathGain += 1.6;
     if (Math.random() < .25) renderGauges();
@@ -634,7 +640,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     var h = $("bathHint"); if (h) h.remove();
     renderGauges(); renderRoom();
     if (bathGain >= 8) {
-      animateDog("shake", 800); flash("happy", 1600);
+      animateDog("shake", 800); flash("happy", 1600); sfx("shake");
       say("부르르! 반짝반짝해졌어요"); bump("mood", 6);
       giveHearts(bathGain >= 30 ? 3 : 1);
     } else say("조금 더 씻고 싶었는데…");
@@ -645,8 +651,9 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     if (bathing) return;
     var now = Date.now(), r = $("room").getBoundingClientRect();
     fx("💗", "float", ev.clientX - r.left, ev.clientY - r.top - 10);
-    if (state.sleeping) { say("쿨… 쿨…"); return; }
-    if (now - lastPet < 2500) return;
+    if (state.sleeping) { sfx("snore"); say("쿨… 쿨…"); return; }
+    if (now - lastPet < 2500) { sfx("pop"); return; }
+    sfx("bark");
     lastPet = now;
     bump("mood", 4); renderGauges();
     flash("happy", 1400);
@@ -672,10 +679,10 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   function checkNight() {
     if (isNight() && !state.sleeping) {
       state.sleeping = true; state.nightSleep = true;
-      renderAll(); say("밤이 깊었어요. 같이 자요"); save();
+      renderAll(); sfx("sleep"); say("밤이 깊었어요. 같이 자요"); save();
     } else if (!isNight() && state.sleeping && state.nightSleep) {
       state.sleeping = false; state.nightSleep = false;
-      renderAll(); flash("happy", 1800); say("좋은 아침이에요!"); save();
+      renderAll(); flash("happy", 1800); sfx("wake"); say("좋은 아침이에요!"); save();
     }
   }
 
@@ -767,6 +774,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     $("app").hidden = false;
     renderAll();
     showModal('<h2>반가워요!</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0) + '</div><p>' + josa(state.name, "가") + ' 새 가족이 되었어요.<br>밥 주고, 씻기고, 같이 놀아 주세요.<br>강아지를 톡 누르면 쓰다듬을 수 있어요.</p><p style="color:var(--ink-soft);font-size:.9rem;margin:0">첫 만남 선물로 하트 3개를 받았어요</p>', "좋아요!");
+    sfx("bark2");
     checkNight();
   }
 
@@ -780,6 +788,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     html += '<div class="card"><h2>좋아하는 색</h2><div class="colors">';
     COLORS.forEach(function (c) { html += '<button class="swatch" data-color="' + c.id + '" aria-pressed="' + (state.color === c.id) + '"><i style="background:' + c.main + '"></i>' + c.name + '</button>'; });
     html += '</div></div>';
+    html += '<div class="card"><h2>소리</h2><div class="names"><button class="chip" id="musicToggle" aria-pressed="' + Sound.musicOn + '">배경음악 ' + (Sound.musicOn ? "켜짐" : "꺼짐") + '</button><button class="chip" id="sfxToggle" aria-pressed="' + Sound.sfxOn + '">효과음 ' + (Sound.sfxOn ? "켜짐" : "꺼짐") + '</button></div></div>';
     html += '<div class="card"><h2>처음부터 다시 하기</h2>';
     if (confirmReset) html += '<p style="margin:0">정말 처음부터 다시 할까요? ' + josa(state.name, "와") + '의 하트와 기록이 모두 사라져요.</p><div class="nav"><button class="btn sub-btn" id="cancelReset">아니요</button><button class="btn danger" id="doReset">네, 다시 할래요</button></div>';
     else html += '<button class="btn danger" id="askReset">새 강아지 데려오기</button>';
@@ -799,6 +808,8 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     $("settingsInner").querySelectorAll("[data-color]").forEach(function (b) {
       b.addEventListener("click", function () { state.color = b.dataset.color; save(); renderAll(); openSettings(false); });
     });
+    $("musicToggle").onclick = function () { Sound.toggleMusic(); openSettings(confirmReset); };
+    $("sfxToggle").onclick = function () { Sound.toggleSfx(); openSettings(confirmReset); };
     if (confirmReset) {
       $("cancelReset").onclick = function () { openSettings(false); };
       $("doReset").onclick = function () {
@@ -816,14 +827,14 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     $("modalOk").onclick = function () { $("modal").hidden = true; };
   }
 
-  /* ================= background music ================= */
+  /* ================= sound: background music + effects ================= */
   // Original tunes played with Web Audio (no audio files): a bouncy day song and a slow lullaby for bedtime.
   // Browsers only allow sound after a tap, so music starts on the first touch.
-  var Music = (function () {
-    var MKEY = "mungmung-music";
-    var on = true;
-    try { on = localStorage.getItem(MKEY) !== "off"; } catch (e) {}
-    var ctx = null, master = null, timer = 0, track = "day", events = [], loopBeats = 32, spb = .5, loopStart = 0, idx = 0;
+  var Sound = (function () {
+    var MKEY = "mungmung-music", SKEY = "mungmung-sfx";
+    var musicOn = true, sfxOn = true;
+    try { musicOn = localStorage.getItem(MKEY) !== "off"; sfxOn = localStorage.getItem(SKEY) !== "off"; } catch (e) {}
+    var ctx = null, master = null, musicBus = null, noiseBuf = null, timer = 0, track = "day", events = [], loopBeats = 32, spb = .5, loopStart = 0, idx = 0;
 
     function midi(n) {
       var m = /^([A-G])(#?)(\d)$/.exec(n);
@@ -870,7 +881,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       g.gain.setValueAtTime(0, time);
       g.gain.linearRampToValueAtTime(peak, time + .012);
       g.gain.exponentialRampToValueAtTime(.0008, time + len);
-      o.connect(g); g.connect(master);
+      o.connect(g); g.connect(musicBus);
       o.start(time); o.stop(time + len + .05);
       if (kind === "mel") { // music-box sparkle one octave up
         var o2 = ctx.createOscillator(), g2 = ctx.createGain();
@@ -878,7 +889,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
         g2.gain.setValueAtTime(0, time);
         g2.gain.linearRampToValueAtTime(peak * .35, time + .008);
         g2.gain.exponentialRampToValueAtTime(.0008, time + Math.min(len, .5));
-        o2.connect(g2); g2.connect(master);
+        o2.connect(g2); g2.connect(musicBus);
         o2.start(time); o2.stop(time + len + .05);
       }
     }
@@ -896,26 +907,35 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     function restartLoop() { idx = 0; loopStart = ctx.currentTime + .15; }
     function updateBtn() {
       var b = $("musicBtn");
-      b.setAttribute("aria-pressed", String(on));
-      b.setAttribute("aria-label", on ? "배경음악 끄기" : "배경음악 켜기");
-      b.classList.toggle("playing", !!(on && ctx && ctx.state === "running"));
+      b.setAttribute("aria-pressed", String(musicOn));
+      b.setAttribute("aria-label", musicOn ? "배경음악 끄기" : "배경음악 켜기");
+      b.classList.toggle("playing", !!(musicOn && timer && ctx && ctx.state === "running"));
+    }
+    function ensure() {
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        ctx = new AC();
+        master = ctx.createGain(); master.gain.value = .6; master.connect(ctx.destination);
+        musicBus = ctx.createGain(); musicBus.gain.value = musicOn ? .5 : 0; musicBus.connect(master);
+        var len = Math.floor(ctx.sampleRate * .5);
+        noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var data = noiseBuf.getChannelData(0);
+        for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        build(track); restartLoop();
+      }
+      if (ctx.state === "suspended" && !document.hidden) ctx.resume().then(function () { restartLoop(); updateBtn(); });
+      return true;
     }
     function start() {
-      if (!on || document.hidden) return;
+      if (document.hidden) return;
       try {
-        if (!ctx) {
-          var AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          ctx = new AC();
-          master = ctx.createGain(); master.gain.value = .5; master.connect(ctx.destination);
-          build(track); restartLoop();
-        }
-        if (ctx.state === "suspended") ctx.resume().then(function () { restartLoop(); updateBtn(); });
-        if (!timer) timer = setInterval(pump, 80);
+        if (!ensure()) return;
+        if (musicOn && !timer) { restartLoop(); timer = setInterval(pump, 80); }
       } catch (e) {}
       updateBtn();
     }
-    function stop() {
+    function pause() {
       if (timer) { clearInterval(timer); timer = 0; }
       if (ctx && ctx.state === "running") ctx.suspend();
       updateBtn();
@@ -925,20 +945,87 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       track = name;
       if (ctx) { build(track); restartLoop(); }
     }
-    function toggle() {
-      on = !on;
-      try { localStorage.setItem(MKEY, on ? "on" : "off"); } catch (e) {}
-      if (on) start(); else stop();
+    function toggleMusic() {
+      musicOn = !musicOn;
+      try { localStorage.setItem(MKEY, musicOn ? "on" : "off"); } catch (e) {}
+      if (ctx) musicBus.gain.setTargetAtTime(musicOn ? .5 : 0, ctx.currentTime, .05);
+      if (musicOn) start(); else if (timer) { clearInterval(timer); timer = 0; }
       updateBtn();
+      return musicOn;
+    }
+    function toggleSfx() {
+      sfxOn = !sfxOn;
+      try { localStorage.setItem(SKEY, sfxOn ? "on" : "off"); } catch (e) {}
+      return sfxOn;
+    }
+
+    /* ---- sound effects (all synthesized) ---- */
+    function tone(f0, f1, dur, type, peak, delay) {
+      var t = ctx.currentTime + (delay || 0), o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(f0, t);
+      if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(peak, t + .008);
+      g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + dur + .03);
+      return o;
+    }
+    function noise(dur, fq, peak, delay, q, fq1) {
+      var t = ctx.currentTime + (delay || 0), s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = noiseBuf; f.type = "bandpass"; f.Q.value = q || 1;
+      f.frequency.setValueAtTime(fq, t);
+      if (fq1) f.frequency.exponentialRampToValueAtTime(fq1, t + dur);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(peak, t + .02);
+      g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+      s.connect(f); f.connect(g); g.connect(master);
+      s.start(t); s.stop(t + dur + .03);
+    }
+    function bark(delay, pitch) {
+      var p = pitch || 1;
+      tone(620 * p, 380 * p, .13, "square", .07, delay);
+      tone(1240 * p, 700 * p, .1, "triangle", .08, delay);
+      noise(.08, 1500 * p, .05, delay, 2);
+    }
+    var lastBubble = 0;
+    var SFX = {
+      tap:     function () { tone(880, 1100, .06, "sine", .12); },
+      nope:    function () { tone(420, 380, .1, "triangle", .12); tone(330, 300, .14, "triangle", .12, .11); },
+      bark:    function () { bark(0, 1.15); },
+      bark2:   function () { bark(0, 1.1); bark(.2, 1.2); },
+      heart:   function () { tone(1319, 0, .25, "sine", .14); tone(1976, 0, .4, "sine", .12, .09); },
+      levelup: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0, .3, "triangle", .14, i * .1); }); tone(2093, 0, .6, "sine", .1, .4); },
+      chomp:   function () { for (var i = 0; i < 4; i++) { tone(320, 170, .07, "triangle", .16, i * .28); noise(.05, 900, .06, i * .28 + .02, 3); } },
+      bubble:  function () { var n = Date.now(); if (n - lastBubble < 110) return; lastBubble = n; var f = 500 + Math.random() * 500; tone(f, f * 1.9, .07, "sine", .09); },
+      splash:  function () { noise(.35, 2500, .12, 0, .8, 600); },
+      shake:   function () { for (var i = 0; i < 6; i++) noise(.08, 700 + i * 60, .09, i * .07, 1.5); },
+      throwb:  function () { noise(.3, 600, .08, 0, 4, 2200); },
+      boing:   function () { var o = tone(180, 420, .3, "sine", .16); tone(420, 160, .25, "sine", .12, .3); return o; },
+      sleep:   function () { [784, 659, 523, 392].forEach(function (f, i) { tone(f, 0, .6, "sine", .1, i * .22); }); },
+      wake:    function () { [392, 523, 659, 784].forEach(function (f, i) { tone(f, 0, .4, "triangle", .1, i * .1); }); bark(.45, 1.2); },
+      snore:   function () { noise(.6, 300, .05, 0, 2, 500); },
+      pop:     function () { tone(700, 1000, .05, "sine", .08); }
+    };
+    function sfx(name) {
+      if (!sfxOn || !ctx || ctx.state !== "running" || !SFX[name]) return;
+      try { SFX[name](); } catch (e) {}
     }
     updateBtn();
-    return { start: start, stop: stop, toggle: toggle, setTrack: setTrack };
+    return { start: start, pause: pause, toggleMusic: toggleMusic, toggleSfx: toggleSfx, setTrack: setTrack, sfx: sfx,
+      get musicOn() { return musicOn; }, get sfxOn() { return sfxOn; } };
   })();
+  var sfx = Sound.sfx;
 
   /* ================= wiring ================= */
-  $("musicBtn").addEventListener("click", function (e) { e.stopPropagation(); Music.toggle(); });
-  ["pointerdown", "keydown"].forEach(function (t) { document.addEventListener(t, function () { Music.start(); }); });
-  document.addEventListener("visibilitychange", function () { if (document.hidden) Music.stop(); else Music.start(); });
+  $("musicBtn").addEventListener("click", function (e) { e.stopPropagation(); Sound.toggleMusic(); });
+  ["pointerdown", "keydown"].forEach(function (t) { document.addEventListener(t, function () { Sound.start(); }); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) Sound.pause(); else Sound.start(); });
+  // soft tap sound for menu buttons (care buttons have their own sounds)
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest(".choice, .chip, .swatch, .btn, .ghost, #settingsBtn")) sfx("tap");
+  });
   document.querySelectorAll(".act").forEach(function (b) { b.addEventListener("click", function () { act(b.dataset.act); }); });
   $("dogWrap").addEventListener("click", pet);
   $("room").addEventListener("pointermove", rub);
