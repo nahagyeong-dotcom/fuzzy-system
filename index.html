@@ -320,7 +320,9 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 .grow-steps .step svg { width: 100%; aspect-ratio: 1; overflow: visible; }
 .grow-steps .step.cur { background: var(--fav-soft); color: var(--ink); font-family: var(--font-display); font-size: .95rem; }
 .grow-steps .step.locked svg { filter: brightness(0) opacity(.18); }
-.grow-bar { width: 100%; }
+.grow-next { font-family: var(--font-display); font-size: 1.05rem; }
+.grow-goals { display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; }
+.grow-goals .goal { display: flex; flex-direction: column; gap: 3px; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .modal { position: fixed; inset: 0; z-index: 30; background: rgba(74,59,79,.45); display: grid; place-items: center; padding: 20px; }
 .modal .card { max-width: 360px; width: 100%; text-align: center; align-items: center; animation: popIn .3s ease-out; }
 .modal .card h2 { font-size: 1.7rem; }
@@ -726,41 +728,67 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     var r = $("room").getBoundingClientRect(), d = $("dogWrap").getBoundingClientRect();
     return { x: d.left - r.left + d.width / 2, y: d.top - r.top + d.height * .3 };
   }
+  // Growing up needs BOTH enough hearts and enough days together, so the dog grows slowly like a real puppy.
   var STAGES = [
-    { name: "아기 강아지", at: 0 },
-    { name: "꼬마 강아지", at: 40 },
-    { name: "다 큰 강아지", at: 120 }
+    { name: "아기 강아지", at: 0,   day: 1 },
+    { name: "꼬마 강아지", at: 80,  day: 7 },
+    { name: "다 큰 강아지", at: 300, day: 30 }
   ];
-  function stageOf(total) { return total >= STAGES[2].at ? 2 : total >= STAGES[1].at ? 1 : 0; }
-  function stageNow() { return state ? stageOf(state.totalHearts) : 0; }
+  function daysTogether() {
+    var a = new Date(state.created), b = new Date();
+    a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0);
+    return Math.round((b - a) / 86400000) + 1; // first day = 1일째
+  }
+  function stageTarget() {
+    var d = daysTogether(), h = state.totalHearts;
+    for (var i = STAGES.length - 1; i > 0; i--) if (h >= STAGES[i].at && d >= STAGES[i].day) return i;
+    return 0;
+  }
+  function stageNow() { return state ? Math.min(state.stage || 0, 2) : 0; }
+  function whenModalFree(fn) {
+    if (!$("modal").hidden || !$("shop").hidden || !$("game").hidden) setTimeout(function () { whenModalFree(fn); }, 1000);
+    else fn();
+  }
+  var growPending = false;
   function checkGrowth() {
-    var now = stageNow();
-    if (now <= (state.stage || 0)) return;
-    var from = state.stage || 0;
-    state.stage = now; save();
+    if (!state || growPending) return;
+    var target = stageTarget(), from = stageNow();
+    if (target <= from) return;
+    var now = from + 1; // one step at a time
+    growPending = true;
     setTimeout(function () {
-      renderAll();
-      sfx("levelup"); setTimeout(function () { sfx("bark2"); }, 700);
-      $("modal").innerHTML = '<div class="card grow-card"><p class="eyebrow">축하해요!</p><h2>' + josa(state.name, "가") + '<br>' + STAGES[now].name + '로 자랐어요!</h2>' +
-        '<div class="grow-row"><div class="was">' + dogSVG(state.breed, "normal", state.color, 0, state.wear, null, from) + '<span>' + STAGES[from].name + '</span></div><div class="arrow">→</div>' +
-        '<div class="now">' + dogSVG(state.breed, "happy", state.color, 0, state.wear, null, now) + '<span>' + STAGES[now].name + '</span></div></div>' +
-        '<p>' + (now === 2 ? "늠름하게 다 컸어요. 앞으로도 함께해요!" : "몸도 조금 커지고 다리도 튼튼해졌어요.") + '</p>' +
-        '<button class="btn" id="growOk" style="width:100%">우와!</button></div>';
-      $("modal").hidden = false;
-      $("growOk").onclick = function () { $("modal").hidden = true; };
+      whenModalFree(function () {
+        growPending = false;
+        state.stage = now; save();
+        renderAll();
+        sfx("levelup"); setTimeout(function () { sfx("bark2"); }, 700);
+        $("modal").innerHTML = '<div class="card grow-card"><p class="eyebrow">함께한 지 ' + daysTogether() + '일째, 축하해요!</p><h2>' + josa(state.name, "가") + '<br>' + STAGES[now].name + '로 자랐어요!</h2>' +
+          '<div class="grow-row"><div class="was">' + dogSVG(state.breed, "normal", state.color, 0, state.wear, null, from) + '<span>' + STAGES[from].name + '</span></div><div class="arrow">→</div>' +
+          '<div class="now">' + dogSVG(state.breed, "happy", state.color, 0, state.wear, null, now) + '<span>' + STAGES[now].name + '</span></div></div>' +
+          '<p>' + (now === 2 ? "늠름하게 다 컸어요. 앞으로도 함께해요!" : "몸도 조금 커지고 다리도 튼튼해졌어요.") + '</p>' +
+          '<button class="btn" id="growOk" style="width:100%">우와!</button></div>';
+        $("modal").hidden = false;
+        $("growOk").onclick = function () { $("modal").hidden = true; checkGrowth(); };
+      });
     }, 1300);
   }
   function showGrowth() {
-    var now = stageNow(), html = '<div class="card grow-card"><h2>' + josa(state.name, "의") + ' 성장 기록</h2><div class="grow-steps">';
+    var now = stageNow(), days = daysTogether();
+    var html = '<div class="card grow-card"><h2>' + josa(state.name, "의") + ' 성장 기록</h2><p class="eyebrow">함께한 지 ' + days + '일째</p><div class="grow-steps">';
     STAGES.forEach(function (st, i) {
       html += '<div class="step' + (i === now ? " cur" : "") + (i > now ? " locked" : "") + '">' + dogSVG(state.breed, i === now ? "happy" : "normal", state.color, 0, state.wear, null, i) + '<span>' + st.name + '</span></div>';
     });
     html += '</div>';
     if (now < 2) {
-      var next = STAGES[now + 1], have = state.totalHearts - STAGES[now].at, need = next.at - STAGES[now].at;
-      html += '<div class="bar grow-bar"><i style="width:' + Math.min(100, have / need * 100) + '%"></i></div><p>' + next.name + '까지 하트 ' + (next.at - state.totalHearts) + '개 더 모아요</p>';
+      var next = STAGES[now + 1], prev = STAGES[now];
+      var hp = Math.min(100, (state.totalHearts - prev.at) / (next.at - prev.at) * 100);
+      var dp = Math.min(100, (days - prev.day) / (next.day - prev.day) * 100);
+      html += '<p class="grow-next">' + next.name + '가 되려면</p><div class="grow-goals">' +
+        '<div class="goal"><span>하트 ' + Math.min(state.totalHearts, next.at) + ' / ' + next.at + '</span><div class="bar"><i style="width:' + Math.max(0, hp) + '%"></i></div></div>' +
+        '<div class="goal"><span>함께한 날 ' + Math.min(days, next.day) + ' / ' + next.day + '일</span><div class="bar"><i style="width:' + Math.max(0, dp) + '%"></i></div></div></div>' +
+        '<p class="small">두 가지를 모두 채우면 자라요. 매일 조금씩 돌봐 주세요!</p>';
     } else html += '<p>다 컸어요! 지금까지 하트를 ' + state.totalHearts + '개나 모았어요</p>';
-    html += '<p class="small">돌봐 주고 놀아 줄 때마다 받는 하트로 자라요. 옷 가게에서 하트를 써도 성장은 줄지 않아요.</p><button class="btn" id="growOk" style="width:100%">닫기</button></div>';
+    html += '<p class="small">옷 가게에서 하트를 써도 성장은 줄지 않아요.</p><button class="btn" id="growOk" style="width:100%">닫기</button></div>';
     $("modal").innerHTML = html; $("modal").hidden = false;
     $("growOk").onclick = function () { $("modal").hidden = true; };
   }
@@ -1641,10 +1669,12 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   document.addEventListener("visibilitychange", function () { if (!document.hidden && state) { advance(Date.now()); renderAll(); } });
   setInterval(tick, 5000);
   setInterval(function () { if (state) { checkNight(); idleTalk(); } }, 4000);
+  setInterval(function () { if (state) checkGrowth(); }, 60000);
 
   if (state) {
     state.owned = state.owned || []; state.wear = state.wear || {};
-    if (state.stage == null) state.stage = stageOf(state.totalHearts);
+    // older saves: never show a stage the new (slower) rules have not reached yet
+    state.stage = Math.min(state.stage == null ? 0 : state.stage, stageTarget());
     var away = Date.now() - state.last;
     advance(Date.now());
     $("app").hidden = false;
@@ -1654,6 +1684,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       showModal('<h2>보고 싶었어요!</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, state.wear, null, stageNow()) + '</div><p>' + josa(state.name, "가") + ' 꼬리를 흔들며 기다리고 있었어요.</p><p style="color:var(--ink-soft);font-size:.9rem;margin:0">다시 와 줘서 하트 3개를 받았어요</p>', "나도 보고 싶었어!");
     }
     checkNight();
+    checkGrowth();
   } else {
     setupStep(1);
   }
