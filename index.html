@@ -273,6 +273,35 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 .shop-bar .hint { flex: 1; margin: 0; color: var(--ink-soft); }
 .shop-bar .wide { flex: 1; }
 .shop-bar .btn.sub-btn { flex: 0 0 auto; }
+.game {
+  position: fixed; inset: 0; z-index: 25; background: var(--fav-soft);
+  display: flex; flex-direction: column; gap: 10px;
+  padding-block: calc(env(safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-bottom, 0px) + 14px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.g-hud { display: flex; align-items: center; gap: 12px; max-width: 640px; width: 100%; margin: 0 auto; }
+.g-score { display: flex; align-items: center; gap: 6px; min-width: 84px; font-family: var(--font-display); font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+.g-score svg { width: 30px; height: 30px; }
+.g-time { flex: 1; height: 14px; border-radius: 999px; background: var(--paper); overflow: hidden; box-shadow: inset 0 0 0 2px var(--line); }
+.g-time i { display: block; height: 100%; width: 100%; background: var(--fav-deep); border-radius: inherit; transition: width .1s linear; }
+.g-stage { position: relative; flex: 1; min-height: 0; max-width: 640px; width: 100%; margin: 0 auto; border-radius: var(--r); overflow: hidden; touch-action: none; box-shadow: 0 3px 0 var(--line); }
+.g-stage canvas { display: block; width: 100%; height: 100%; }
+.g-count { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 5rem; color: #fff; -webkit-text-stroke: 6px var(--fav-deep); paint-order: stroke fill; pointer-events: none; }
+.g-count.pop { animation: popIn .35s ease-out; }
+.g-card { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(74,59,79,.32); }
+.g-card .card { max-width: 340px; width: 100%; text-align: center; align-items: center; animation: popIn .25s ease-out; }
+.g-card .card p { margin: 0; }
+.g-card h2 { font-size: 1.7rem; }
+.g-rules { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; font-family: var(--font-display); }
+.g-rules span { display: flex; align-items: center; gap: 5px; }
+.ico { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #6B4E3D; display: inline-block; }
+.ico.ball { background: #D9F26B; } .ico.gold { background: #FFD34D; box-shadow: 0 0 6px #FFC828; }
+.ico.bee { background: repeating-linear-gradient(90deg, #FFD34D 0 4px, #6B4E3D 4px 7px); border-radius: 45%; }
+.g-best { color: var(--ink-soft); font-size: .92rem; }
+.g-final { font-family: var(--font-display); font-size: 1.3rem; } .g-final b { font-weight: 400; font-size: 3.2rem; color: var(--fav-deep); }
+.g-reward { font-family: var(--font-display); color: #C94A6A; font-size: 1.15rem; }
+.wide-btn { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.wide-btn small { font-family: var(--font-body); font-size: .82rem; color: var(--ink-soft); }
 .modal { position: fixed; inset: 0; z-index: 30; background: rgba(74,59,79,.45); display: grid; place-items: center; padding: 20px; }
 .modal .card { max-width: 360px; width: 100%; text-align: center; align-items: center; animation: popIn .3s ease-out; }
 .modal .card h2 { font-size: 1.7rem; }
@@ -355,6 +384,18 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 <div class="screen" id="setup" hidden><div class="screen-inner" id="setupInner"></div></div>
 <div class="screen" id="shop" hidden><div class="screen-inner" id="shopInner"></div></div>
 <div class="screen" id="settings" hidden><div class="screen-inner" id="settingsInner"></div></div>
+<div class="game" id="game" hidden>
+  <div class="g-hud">
+    <div class="g-score"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="14" fill="#D9F26B" stroke="#6B4E3D" stroke-width="2.5"/><path d="M6 9c6 3 6 13 0 16M28 9c-6 3-6 13 0 16" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg><span id="gScore">0</span></div>
+    <div class="g-time" aria-label="남은 시간"><i id="gTime"></i></div>
+    <button class="icon-btn" id="gClose" aria-label="멈추기"><svg viewBox="0 0 24 24" fill="none" stroke="#7A6A80" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="g-stage" id="gStage">
+    <canvas id="gCanvas"></canvas>
+    <div class="g-count" id="gCount" hidden></div>
+    <div class="g-card" id="gCard" hidden></div>
+  </div>
+</div>
 <div class="modal" id="modal" hidden></div>
 
 <script>
@@ -687,7 +728,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     if (state.sleeping && kind !== "sleep") { sfx("snore"); say("쿨쿨… 지금은 자는 중이에요"); return; }
     if (kind === "feed") feed();
     else if (kind === "bath") startBath();
-    else if (kind === "play") play();
+    else if (kind === "play") showPlayMenu();
     else if (kind === "sleep") toggleSleep();
   }
   function feed() {
@@ -965,6 +1006,307 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   }
   function hasFinal(word) { var code = word.charCodeAt(word.length - 1) - 0xAC00; return code >= 0 && code <= 11171 && code % 28 !== 0; }
 
+  /* ================= mini game: 공 물어오기 ================= */
+  // Move the dog left/right with a finger to catch falling balls for 30 seconds.
+  // Golden ball = 3 points; a bee makes the dog dizzy for a moment (no points lost).
+  function showPlayMenu() {
+    if (state.stats.energy < 30) { sfx("nope"); say("너무 졸려서 못 놀겠어요… 재워주세요"); return; }
+    $("modal").innerHTML = '<div class="card"><h2>뭐 하고 놀까요?</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, state.wear) + '</div>' +
+      '<button class="btn wide-btn" id="pmGame">공 물어오기 게임<small>30초 동안 공 받기 · 하트 많이!</small></button>' +
+      '<button class="btn sub-btn wide-btn" id="pmToss">공 던져 주기<small>금방 끝나요</small></button>' +
+      '<button class="ghost" id="pmCancel">나중에 할래요</button></div>';
+    $("modal").hidden = false;
+    $("pmGame").onclick = function () { $("modal").hidden = true; Game.open(); };
+    $("pmToss").onclick = function () { $("modal").hidden = true; play(); };
+    $("pmCancel").onclick = function () { $("modal").hidden = true; };
+  }
+
+  var Game = (function () {
+    var DURATION = 30;
+    var cv, cx, W = 0, H = 0, dpr = 1, raf = 0, last = 0;
+    var running = false, paused = false, t = 0, spawnT = 0, score = 0, caught = 0, combo = 0, bestCombo = 0;
+    var dog = { x: 0, tx: 0, vx: 0, dizzy: 0, hop: 0 }, items = [], parts = [], clouds = [];
+    var sprites = {};
+
+    function svgImg(str) {
+      var img = new Image();
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(str.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" '));
+      return img;
+    }
+    function makeSprites() {
+      ["happy", "normal", "sad"].forEach(function (m) { sprites[m] = svgImg(dogSVG(state.breed, m, state.color, 0, state.wear)); });
+    }
+    function resize() {
+      var r = $("gStage").getBoundingClientRect();
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = r.width; H = r.height;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!dog.x) dog.x = dog.tx = W / 2;
+    }
+    function dogSize() { return Math.min(W * .34, H * .3, 160); }
+    function ground() { return H * .9; }
+
+    function open() {
+      cv = $("gCanvas"); cx = cv.getContext("2d");
+      $("game").hidden = false;
+      makeSprites(); resize();
+      dog.x = dog.tx = W / 2;
+      items = []; parts = []; score = 0; t = 0;
+      clouds = [{ x: W * .2, y: H * .12, s: 1 }, { x: W * .75, y: H * .22, s: .8 }];
+      Sound.setTrack("game");
+      hud();
+      card('<h2>공 물어오기</h2><div class="g-rules"><span><i class="ico ball"></i>공 1점</span><span><i class="ico gold"></i>황금 공 3점</span><span><i class="ico bee"></i>벌은 피해요</span></div>' +
+        '<p>손가락으로 화면을 누른 채 좌우로 움직이면<br>' + escapeHtml(state.name) + '도 따라 움직여요.</p>' +
+        (state.best ? '<p class="g-best">최고 기록 ' + state.best + '점</p>' : "") +
+        '<button class="btn" id="gStart" style="width:100%">시작!</button>', function () { $("gStart").onclick = countdown; });
+      cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(frame);
+    }
+    function card(html, bind) {
+      $("gCard").innerHTML = html ? '<div class="card">' + html + '</div>' : "";
+      $("gCard").hidden = !html;
+      if (bind) bind();
+    }
+    function countdown() {
+      card("");
+      var n = 3;
+      var el = $("gCount");
+      el.hidden = false;
+      (function step() {
+        if ($("game").hidden) { el.hidden = true; return; }
+        el.textContent = n > 0 ? n : "시작!";
+        el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+        sfx(n > 0 ? "tap" : "whistle");
+        if (n-- > 0) setTimeout(step, 700);
+        else setTimeout(function () { el.hidden = true; begin(); }, 500);
+      })();
+    }
+    function begin() {
+      running = true; paused = false; t = 0; spawnT = .4; score = 0; caught = 0; combo = 0; bestCombo = 0;
+      items = []; parts = []; dog.dizzy = 0;
+      hud();
+    }
+    function hud() {
+      $("gScore").textContent = score;
+      $("gTime").style.width = Math.max(0, 100 - t / DURATION * 100) + "%";
+    }
+
+    function spawn() {
+      var p = t / DURATION, r = Math.random(), type = "ball";
+      if (r < .1) type = "gold";
+      else if (t > 4 && r < .1 + .1 + p * .08) type = "bee";
+      var it = { type: type, x: 24 + Math.random() * (W - 48), y: -24, vx: (Math.random() - .5) * W * .12, vy: H * (.08 + Math.random() * .08), rot: 0, r: Math.max(13, Math.min(20, W * .045)), wob: Math.random() * 6, out: 0 };
+      if (type === "bee") { it.vy = H * (.16 + p * .08); it.vx = 0; }
+      items.push(it);
+    }
+    function pop(x, y, text, color) { parts.push({ x: x, y: y, text: text, color: color || "#E0628C", life: 1 }); }
+
+    function update(dt) {
+      clouds.forEach(function (c) { c.x += dt * 8 * c.s; if (c.x > W + 60) c.x = -60; });
+      // dog follows the finger
+      var ds = dogSize();
+      if (dog.dizzy > 0) dog.dizzy -= dt;
+      else {
+        var nx = dog.x + (dog.tx - dog.x) * Math.min(1, dt * 12);
+        dog.vx = (nx - dog.x) / Math.max(dt, .001); dog.x = nx;
+      }
+      dog.x = Math.max(ds * .35, Math.min(W - ds * .35, dog.x));
+      dog.hop = Math.max(0, dog.hop - dt * 4);
+      parts.forEach(function (p) { p.life -= dt * 1.2; p.y -= dt * 50; });
+      parts = parts.filter(function (p) { return p.life > 0; });
+      if (!running || paused) return;
+
+      t += dt;
+      var p = t / DURATION, g = H * (.42 + p * .25);
+      spawnT -= dt;
+      if (spawnT <= 0) { spawn(); spawnT = .95 - p * .45; }
+      var gy = ground(), top = gy - ds * .95, mouthX = dog.x, mouthY = top + ds * .46, reach = ds * .33;
+      items.forEach(function (it) {
+        if (it.done) { // missed balls bounce once and fade out
+          it.out -= dt;
+          if (it.type !== "bee") { it.vy += g * dt; it.x += it.vx * dt; it.y += it.vy * dt; if (it.y > gy - it.r) { it.y = gy - it.r; it.vy = -Math.abs(it.vy) * .35; } }
+          return;
+        }
+        if (it.type === "bee") { it.wob += dt * 5; it.x += Math.sin(it.wob) * W * .25 * dt; it.y += it.vy * dt; }
+        else { it.vy += g * dt; it.x += it.vx * dt; it.y += it.vy * dt; it.rot += dt * 6; }
+        if (it.x < it.r || it.x > W - it.r) { it.vx = -it.vx; it.x = Math.max(it.r, Math.min(W - it.r, it.x)); }
+        var dx = it.x - mouthX, dy = it.y - mouthY;
+        if (!it.done && dx * dx + dy * dy < (reach + it.r) * (reach + it.r)) {
+          it.done = true; it.out = .01;
+          if (it.type === "bee") {
+            if (dog.dizzy <= 0) { dog.dizzy = 1.1; combo = 0; sfx("buzz"); pop(it.x, it.y - 10, "어지러워~", "#7A6A80"); }
+            else { it.done = false; it.out = 0; }
+            return;
+          }
+          var pts = it.type === "gold" ? 3 : 1;
+          combo++; caught++; bestCombo = Math.max(bestCombo, combo);
+          if (combo % 5 === 0) { pts += 2; pop(dog.x, top - 30, "콤보 " + combo + "! +2", "#8C6BE0"); sfx("gold"); }
+          score += pts; dog.hop = 1;
+          pop(it.x, it.y - 10, "+" + (it.type === "gold" ? 3 : 1), it.type === "gold" ? "#D9A21C" : "#E0628C");
+          sfx(it.type === "gold" ? "gold" : "catch");
+          hud();
+        } else if (!it.done && it.y > gy - it.r && it.type !== "bee") {
+          it.done = true; it.vy = -Math.abs(it.vy) * .35; it.out = .7; combo = 0;
+        } else if (!it.done && it.y > H + 30) { it.done = true; it.out = .01; }
+      });
+      items = items.filter(function (it) { return !(it.done && it.out <= 0); });
+      hud();
+      if (t >= DURATION) finish();
+    }
+
+    function drawBall(it) {
+      var r = it.r;
+      cx.save(); cx.translate(it.x, it.y);
+      if (it.done && it.out > 0) cx.globalAlpha = Math.max(0, it.out / .7);
+      if (it.type === "bee") {
+        cx.rotate(Math.sin(it.wob * 2) * .2);
+        cx.fillStyle = "rgba(255,255,255,.85)"; cx.strokeStyle = OL; cx.lineWidth = 2;
+        var flap = Math.abs(Math.sin(it.wob * 8)) * .4 + .6;
+        cx.beginPath(); cx.ellipse(-r * .3, -r * .8, r * .45, r * .6 * flap, -.4, 0, 7); cx.fill(); cx.stroke();
+        cx.beginPath(); cx.ellipse(r * .3, -r * .8, r * .45, r * .6 * flap, .4, 0, 7); cx.fill(); cx.stroke();
+        cx.fillStyle = "#FFD34D"; cx.lineWidth = 2.5;
+        cx.beginPath(); cx.ellipse(0, 0, r * 1.1, r * .8, 0, 0, 7); cx.fill();
+        cx.save(); cx.clip(); cx.fillStyle = OL; cx.fillRect(-r * .35, -r, r * .28, r * 2); cx.fillRect(r * .25, -r, r * .28, r * 2); cx.restore();
+        cx.beginPath(); cx.ellipse(0, 0, r * 1.1, r * .8, 0, 0, 7); cx.stroke();
+        cx.fillStyle = OL; cx.beginPath(); cx.arc(-r * .7, -r * .1, r * .12, 0, 7); cx.fill();
+      } else {
+        cx.rotate(it.rot);
+        if (it.type === "gold") { cx.shadowColor = "rgba(255,200,40,.9)"; cx.shadowBlur = 14; }
+        cx.fillStyle = it.type === "gold" ? "#FFD34D" : "#D9F26B"; cx.strokeStyle = OL; cx.lineWidth = 2.5;
+        cx.beginPath(); cx.arc(0, 0, r, 0, 7); cx.fill(); cx.shadowBlur = 0; cx.stroke();
+        if (it.type === "gold") {
+          cx.fillStyle = "#fff"; cx.beginPath();
+          for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .25 : r * .6; cx[i ? "lineTo" : "moveTo"](Math.cos(a) * rr, Math.sin(a) * rr); }
+          cx.closePath(); cx.fill();
+        } else {
+          cx.strokeStyle = "#fff"; cx.lineWidth = 2.5;
+          cx.beginPath(); cx.arc(-r * 1.25, 0, r * .9, -.75, .75); cx.stroke();
+          cx.beginPath(); cx.arc(r * 1.25, 0, r * .9, Math.PI - .75, Math.PI + .75); cx.stroke();
+        }
+      }
+      cx.restore();
+    }
+    function draw() {
+      var col = colorOf(state.color), gy = ground();
+      var sky = cx.createLinearGradient(0, 0, 0, gy);
+      sky.addColorStop(0, "#A9DEFF"); sky.addColorStop(1, "#E8F6FF");
+      cx.fillStyle = sky; cx.fillRect(0, 0, W, H);
+      cx.fillStyle = "#FFE07A"; cx.beginPath(); cx.arc(W - 46, 46, 24, 0, 7); cx.fill();
+      cx.fillStyle = "#fff";
+      clouds.forEach(function (c) { cx.beginPath(); cx.ellipse(c.x, c.y, 40 * c.s, 14 * c.s, 0, 0, 7); cx.ellipse(c.x - 12 * c.s, c.y - 10 * c.s, 18 * c.s, 14 * c.s, 0, 0, 7); cx.ellipse(c.x + 14 * c.s, c.y - 8 * c.s, 14 * c.s, 11 * c.s, 0, 0, 7); cx.fill(); });
+      // hills + grass
+      cx.fillStyle = "#BDEBA8";
+      cx.beginPath(); cx.moveTo(0, gy - 50); cx.quadraticCurveTo(W * .25, gy - 100, W * .55, gy - 45); cx.quadraticCurveTo(W * .8, gy - 85, W, gy - 55); cx.lineTo(W, gy); cx.lineTo(0, gy); cx.fill();
+      cx.fillStyle = "#8FD97B"; cx.fillRect(0, gy - 22, W, H - gy + 22);
+      cx.fillStyle = "#7CCB68";
+      for (var x = 8; x < W; x += 26) { cx.beginPath(); cx.moveTo(x, gy - 22); cx.lineTo(x + 5, gy - 32); cx.lineTo(x + 10, gy - 22); cx.fill(); }
+      cx.fillStyle = col.main;
+      for (x = 30; x < W; x += 90) { cx.beginPath(); cx.arc(x, gy - 6 + (x % 3) * 4, 5, 0, 7); cx.fill(); }
+
+      items.forEach(drawBall);
+
+      // dog
+      var ds = dogSize(), top = gy - ds * .95 - Math.sin(dog.hop * Math.PI) * ds * .12;
+      cx.fillStyle = "rgba(60,90,40,.18)";
+      cx.beginPath(); cx.ellipse(dog.x, gy - 4, ds * .3, ds * .06, 0, 0, 7); cx.fill();
+      var img = dog.dizzy > 0 ? sprites.sad : (dog.hop > .2 || Math.abs(dog.vx) > 40 ? sprites.happy : sprites.normal);
+      cx.save();
+      cx.translate(dog.x, top + ds);
+      cx.rotate(dog.dizzy > 0 ? Math.sin(dog.dizzy * 20) * .12 : Math.max(-.15, Math.min(.15, dog.vx / 3000)));
+      if (img && img.complete && img.naturalWidth) cx.drawImage(img, -ds / 2, -ds, ds, ds);
+      cx.restore();
+      if (dog.dizzy > 0) {
+        for (var i = 0; i < 3; i++) {
+          var a = dog.dizzy * 8 + i * 2.1;
+          cx.fillStyle = "#FFD34D"; cx.font = "20px sans-serif"; cx.textAlign = "center";
+          cx.fillText("★", dog.x + Math.cos(a) * ds * .3, top + ds * .08 + Math.sin(a) * ds * .08);
+        }
+      }
+      parts.forEach(function (p) {
+        cx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.5));
+        cx.font = '24px "Jua", sans-serif'; cx.textAlign = "center";
+        cx.lineWidth = 5; cx.strokeStyle = "#fff"; cx.strokeText(p.text, p.x, p.y);
+        cx.fillStyle = p.color; cx.fillText(p.text, p.x, p.y);
+        cx.globalAlpha = 1;
+      });
+    }
+    function frame(ts) {
+      if ($("game").hidden) return;
+      var dt = last ? Math.min(.05, (ts - last) / 1000) : 0;
+      last = ts;
+      update(dt); draw();
+      raf = requestAnimationFrame(frame);
+    }
+
+    function finish() {
+      running = false;
+      items = [];
+      var newBest = score > (state.best || 0);
+      if (newBest) state.best = score;
+      var reward = Math.min(10, 1 + Math.floor(score / 6));
+      advance(Date.now());
+      bump("mood", 25); bump("energy", -12); bump("hunger", -6);
+      giveHearts(reward);
+      save();
+      sfx(newBest ? "levelup" : "buy");
+      var again = state.stats.energy >= 30;
+      card('<h2>' + (newBest ? "최고 기록이에요!" : "잘했어요!") + '</h2>' +
+        '<div class="g-final"><b>' + score + '</b>점</div>' +
+        '<p>공 ' + caught + '개를 물어왔어요' + (bestCombo >= 5 ? '<br>최고 콤보 ' + bestCombo + '번!' : "") + '</p>' +
+        '<p class="g-reward">하트 ' + reward + '개를 받았어요</p>' +
+        (again ? '<button class="btn" id="gAgain" style="width:100%">한 번 더</button>' : '<p class="g-best">' + escapeHtml(state.name) + '가 지쳤어요. 좀 쉬게 해 주세요</p>') +
+        '<button class="btn sub-btn" id="gDone" style="width:100%">그만하기</button>', function () {
+          if ($("gAgain")) $("gAgain").onclick = countdown;
+          $("gDone").onclick = close;
+        });
+    }
+    function close() {
+      running = false; paused = false;
+      $("game").hidden = true; $("gCount").hidden = true;
+      cancelAnimationFrame(raf);
+      Sound.setTrack(state.sleeping ? "night" : "day");
+      renderAll();
+      if (!state.sleeping) { flash("happy", 1800); say("재밌었어요! 또 놀아요"); }
+    }
+    function pointer(e) {
+      if ($("game").hidden) return;
+      var r = $("gStage").getBoundingClientRect();
+      dog.tx = e.clientX - r.left;
+    }
+    function init() {
+      $("gStage").addEventListener("pointerdown", function (e) {
+        if (e.target !== cv) return; // let card buttons receive their clicks
+        pointer(e);
+        try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+      });
+      $("gStage").addEventListener("pointermove", function (e) { if (e.buttons || e.pointerType !== "mouse") pointer(e); });
+      document.addEventListener("keydown", function (e) {
+        if ($("game").hidden) return;
+        if (e.key === "ArrowLeft") dog.tx = dog.x - W * .2;
+        if (e.key === "ArrowRight") dog.tx = dog.x + W * .2;
+      });
+      $("gClose").addEventListener("click", function () {
+        if (running) {
+          paused = true;
+          card('<h2>잠깐 멈췄어요</h2><p>게임을 그만할까요?</p><button class="btn" id="gResume" style="width:100%">계속하기</button><button class="btn sub-btn" id="gQuit" style="width:100%">그만하기</button>', function () {
+            $("gResume").onclick = function () { card(""); paused = false; };
+            $("gQuit").onclick = close;
+          });
+        } else close();
+      });
+      window.addEventListener("resize", function () { if (!$("game").hidden) resize(); });
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden && running && !paused) {
+          paused = true;
+          card('<h2>잠깐 멈췄어요</h2><button class="btn" id="gResume" style="width:100%">계속하기</button>', function () {
+            $("gResume").onclick = function () { card(""); paused = false; };
+          });
+        }
+      });
+    }
+    return { open: open, init: init };
+  })();
+
   /* ================= settings ================= */
   function openSettings(confirmReset) {
     var html = '<h1>설정</h1>';
@@ -1031,6 +1373,9 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     var BASS = { C: ["C3", "G2"], F: ["F2", "C3"], G: ["G2", "D3"], Am: ["A2", "E3"] };
     var TRACKS = {
       day: { bpm: 116, style: "bounce", chords: ["C", "F", "G", "C", "Am", "F", "G", "C"], mel: [
+        "E5 1 G5 .5 E5 .5 C5 1 G4 1", "A4 1 C5 .5 F5 .5 E5 1 D5 1", "B4 .5 D5 .5 G5 1 F5 .5 E5 .5 D5 1", "E5 1.5 C5 .5 C5 2",
+        "A4 .5 C5 .5 E5 1 A5 1 G5 1", "F5 .5 E5 .5 D5 1 C5 1 A4 1", "B4 1 D5 .5 E5 .5 F5 1 D5 1", "C5 3 - 1"] },
+      game: { bpm: 144, style: "bounce", chords: ["C", "F", "G", "C", "Am", "F", "G", "C"], mel: [
         "E5 1 G5 .5 E5 .5 C5 1 G4 1", "A4 1 C5 .5 F5 .5 E5 1 D5 1", "B4 .5 D5 .5 G5 1 F5 .5 E5 .5 D5 1", "E5 1.5 C5 .5 C5 2",
         "A4 .5 C5 .5 E5 1 A5 1 G5 1", "F5 .5 E5 .5 D5 1 C5 1 A4 1", "B4 1 D5 .5 E5 .5 F5 1 D5 1", "C5 3 - 1"] },
       night: { bpm: 70, style: "lull", chords: ["C", "Am", "F", "G", "C", "F", "G", "C"], mel: [
@@ -1194,6 +1539,10 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       wake:    function () { [392, 523, 659, 784].forEach(function (f, i) { tone(f, 0, .4, "triangle", .1, i * .1); }); bark(.45, 1.2); },
       snore:   function () { noise(.6, 300, .05, 0, 2, 500); },
       buy:     function () { tone(988, 0, .12, "square", .05); tone(1319, 0, .5, "triangle", .14, .1); tone(1976, 0, .5, "sine", .1, .2); },
+      catch:   function () { tone(660, 1320, .09, "triangle", .14); },
+      gold:    function () { [1047, 1319, 1568, 2093].forEach(function (f, i) { tone(f, 0, .22, "sine", .11, i * .05); }); },
+      buzz:    function () { var o = tone(180, 160, .45, "sawtooth", .05); noise(.45, 400, .04, 0, 3); },
+      whistle: function () { tone(1600, 2100, .12, "sine", .12); tone(2100, 1800, .3, "sine", .12, .13); },
       pop:     function () { tone(700, 1000, .05, "sine", .08); }
     };
     function sfx(name) {
@@ -1212,7 +1561,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   document.addEventListener("visibilitychange", function () { if (document.hidden) Sound.pause(); else Sound.start(); });
   // soft tap sound for menu buttons (care buttons have their own sounds)
   document.addEventListener("click", function (e) {
-    if (e.target.closest && e.target.closest(".choice, .chip, .swatch, .btn, .ghost, .tab, .item, #settingsBtn, #shopBtn")) sfx("tap");
+    if (e.target.closest && e.target.closest(".choice, .chip, .swatch, .btn, .ghost, .tab, .item, #settingsBtn, #shopBtn, #gClose")) sfx("tap");
   });
   document.querySelectorAll(".act").forEach(function (b) { b.addEventListener("click", function () { act(b.dataset.act); }); });
   $("dogWrap").addEventListener("click", pet);
@@ -1220,6 +1569,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   $("room").addEventListener("pointerdown", rub);
   $("settingsBtn").addEventListener("click", function () { openSettings(false); });
   $("shopBtn").addEventListener("click", function (e) { e.stopPropagation(); openShop(); });
+  Game.init();
   document.addEventListener("visibilitychange", function () { if (!document.hidden && state) { advance(Date.now()); renderAll(); } });
   setInterval(tick, 5000);
   setInterval(function () { if (state) { checkNight(); idleTalk(); } }, 4000);
