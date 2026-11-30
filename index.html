@@ -89,26 +89,43 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   touch-action: none;
 }
 .window {
-  position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
-  width: 38%; max-width: 170px; aspect-ratio: 4 / 3;
-  border-radius: 16px 16px 6px 6px; border: 6px solid var(--paper);
-  background: linear-gradient(#9AD8FF, #D7F1FF);
-  overflow: hidden;
+  position: absolute; top: 36px; left: 50%; transform: translateX(-50%);
+  width: 64%; max-width: 340px; aspect-ratio: 16 / 10; z-index: 0;
+  border-radius: 18px 18px 8px 8px; border: 7px solid var(--paper);
+  background: #7CC8FF; overflow: hidden; box-shadow: 0 4px 0 rgba(0,0,0,.06);
 }
 .window::after { /* window cross bars */
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(var(--paper), var(--paper)) center / 5px 100% no-repeat,
-              linear-gradient(var(--paper), var(--paper)) center / 100% 5px no-repeat;
+  content: ""; position: absolute; inset: 0; z-index: 2;
+  background: linear-gradient(var(--paper), var(--paper)) center / 6px 100% no-repeat,
+              linear-gradient(var(--paper), var(--paper)) center / 100% 6px no-repeat;
 }
-.sun { position: absolute; width: 26%; aspect-ratio: 1; border-radius: 50%; background: #FFD95A; top: 14%; left: 12%; box-shadow: 0 0 0 6px rgba(255,217,90,.35); }
-.cloud { position: absolute; width: 34%; height: 18%; background: #fff; border-radius: 999px; top: 52%; right: 10%; }
-.cloud::before { content: ""; position: absolute; width: 50%; aspect-ratio: 1; background: #fff; border-radius: 50%; left: 18%; bottom: 30%; }
-.moon, .star { display: none; }
-.room.night .window { background: linear-gradient(#2E2A5C, #514A8C); }
-.room.night .sun, .room.night .cloud { display: none; }
-.room.night .moon { display: block; position: absolute; width: 24%; aspect-ratio: 1; border-radius: 50%; top: 14%; left: 14%; box-shadow: 7px -3px 0 0 #FFF1B8; }
-.room.night .star { display: block; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #FFF6C9; }
-.room.night::before { content: ""; position: absolute; inset: 0; background: rgba(40,30,90,.28); pointer-events: none; z-index: 3; }
+.window .view, .window .fall { position: absolute; inset: 0; }
+.window .view svg { width: 100%; height: 100%; display: block; }
+.window .fall { overflow: hidden; z-index: 1; pointer-events: none; }
+.fall i { position: absolute; top: -8%; display: block; animation: fallDown linear infinite; }
+.fall .snow { width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 2px rgba(255,255,255,.8); }
+.fall .petal { width: 7px; height: 5px; border-radius: 70% 0 70% 0; background: #FFC2D6; animation-name: fallSway; }
+.fall .leaf { width: 8px; height: 6px; border-radius: 80% 0 80% 0; animation-name: fallSway; }
+.fall .firefly { top: auto; bottom: 12%; width: 4px; height: 4px; border-radius: 50%; background: #FFF59A; box-shadow: 0 0 6px 2px rgba(255,240,120,.8); animation-name: firefly; }
+@keyframes fallDown { to { transform: translateY(1400%) translateX(10px); } }
+@keyframes fallSway { 0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(14px, 380%) rotate(120deg); } 50% { transform: translate(-6px, 800%) rotate(220deg); } 75% { transform: translate(12px, 1200%) rotate(320deg); } 100% { transform: translate(-4px, 1600%) rotate(420deg); } }
+@keyframes firefly { 0%,100% { transform: translate(0,0); opacity: .2; } 30% { opacity: 1; } 50% { transform: translate(18px,-28px); opacity: .4; } 70% { opacity: 1; } 85% { transform: translate(-10px,-12px); } }
+.window .drift { animation: drift 26s linear infinite alternate; } .window .drift.slow { animation-duration: 38s; }
+@keyframes drift { to { transform: translateX(22px); } }
+.window .twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: .25; } }
+.window .bat { animation: batFly 3.2s ease-in-out infinite; } @keyframes batFly { 0%,100% { transform: translate(0,0); } 50% { transform: translate(10px,-6px); } }
+.window .kite { animation: kite 3s ease-in-out infinite; transform-origin: 108px 39px; } @keyframes kite { 50% { transform: translate(3px,-3px) rotate(5deg); } }
+.balloon { animation: balloon 2.6s ease-in-out infinite; } @keyframes balloon { 50% { transform: translateY(-3px); } }
+.window .spin { animation: spin 1.6s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
+.decor { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.decor .garland { position: absolute; top: 0; left: 0; width: 100%; height: 34px; }
+.decor .corner { position: absolute; left: 10px; bottom: 9%; width: 19%; max-width: 92px; height: auto; }
+.decor .bulb { animation: bulb 1.4s ease-in-out infinite; } @keyframes bulb { 50% { opacity: .45; } }
+.decor .glow { animation: glow 1.8s ease-in-out infinite; } @keyframes glow { 50% { fill: #FFB84D; } }
+.season-tag { position: absolute; top: 8px; left: 10px; z-index: 4; padding: 3px 10px; border-radius: 999px; background: var(--paper); font-family: var(--font-display); font-size: .82rem; color: var(--ink-soft); box-shadow: 0 2px 0 rgba(0,0,0,.06); }
+.room[data-holiday="christmas"] .season-tag, .room[data-holiday="halloween"] .season-tag, .room[data-holiday="seollal"] .season-tag, .room[data-holiday="chuseok"] .season-tag, .room[data-holiday="kids"] .season-tag { color: var(--ink); }
+.room.night .window { background: #1B1846; }
 .floor {
   position: absolute; left: 0; right: 0; bottom: 0; height: 30%;
   background: repeating-linear-gradient(90deg, var(--floor) 0 46px, var(--floor-line) 46px 48px);
@@ -440,10 +457,9 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   </header>
 
   <section class="room" id="room">
-    <div class="window">
-      <span class="sun"></span><span class="cloud"></span><span class="moon"></span>
-      <span class="star" style="top:20%;left:62%"></span><span class="star" style="top:60%;left:28%"></span><span class="star" style="top:40%;left:80%"></span>
-    </div>
+    <div class="decor" id="decor"></div>
+    <div class="season-tag" id="seasonTag"></div>
+    <div class="window" id="window"><div class="view"></div><div class="fall"></div></div>
     <div class="floor"></div>
     <div class="rug"></div>
     <div class="bed"></div>
@@ -923,6 +939,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   function renderRoom() {
     var room = $("room");
     room.classList.toggle("night", isNight());
+    renderScene();
     room.classList.toggle("sleeping", !!state.sleeping);
     room.classList.toggle("bathing", bathing);
     $("sleepLbl").textContent = state.sleeping ? "깨우기" : "재우기";
@@ -2239,6 +2256,172 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     return { open: open, init: init };
   })();
 
+  /* ================= window view: real time of day, seasons, holidays ================= */
+  // Lunar holidays move every year, so their (solar) dates are listed per year.
+  var SEOLLAL = { 2026: [2, 17], 2027: [2, 7], 2028: [1, 27], 2029: [2, 13], 2030: [2, 3], 2031: [1, 23], 2032: [2, 11] };
+  var CHUSEOK = { 2026: [9, 25], 2027: [9, 15], 2028: [10, 3], 2029: [9, 22], 2030: [9, 12], 2031: [10, 1], 2032: [9, 19] };
+  var HOLIDAY = {
+    seollal:   { name: "설날",       hello: "새해 복 많이 받으세요! 멍!" },
+    chuseok:   { name: "추석",       hello: "보름달이 떴어요! 풍성한 한가위 보내요" },
+    christmas: { name: "크리스마스", hello: "메리 크리스마스! 멍멍!" },
+    halloween: { name: "할로윈",     hello: "트릭 오어 트릿! 간식 주세요~" },
+    kids:      { name: "어린이날",   hello: "어린이날 축하해요! 같이 놀아요!" }
+  };
+  function nearDate(d, md, before, after) {
+    if (!md) return false;
+    var t = new Date(d.getFullYear(), md[0] - 1, md[1]), diff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - t) / 86400000);
+    return diff >= -before && diff <= after;
+  }
+  function holidayOf(d) {
+    var y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+    if (nearDate(d, SEOLLAL[y], 5, 2)) return "seollal";
+    if (nearDate(d, CHUSEOK[y], 5, 2)) return "chuseok";
+    if (m === 12 && day <= 26) return "christmas";
+    if (m === 10 && day >= 18) return "halloween";
+    if (m === 5 && day <= 5) return "kids";
+    return null;
+  }
+  function seasonOf(d) { var m = d.getMonth() + 1; return m >= 3 && m <= 5 ? "spring" : m <= 8 && m >= 6 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter"; }
+  var SEASON_NAME = { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" };
+  function hourOf(d) { return d.getHours() + d.getMinutes() / 60; }
+  function phaseOf(h) { return h >= 5 && h < 7 ? "dawn" : h >= 7 && h < 17 ? "day" : h >= 17 && h < 19.5 ? "dusk" : "night"; }
+  function moonAge(d) { // days since new moon (synodic month 29.53 days)
+    var ref = Date.UTC(2000, 0, 6, 18, 14);
+    var a = ((d.getTime() - ref) / 86400000) % 29.530588;
+    return a < 0 ? a + 29.530588 : a;
+  }
+
+  function windowSVG(d) {
+    var h = hourOf(d), ph = phaseOf(h), se = seasonOf(d), hol = holidayOf(d), c = colorOf(state ? state.color : "pink");
+    var SKY = {
+      dawn:  ["#7D86D6", "#FFB9A3"],
+      day:   se === "winter" ? ["#A6CDEF", "#E8F3FB"] : se === "summer" ? ["#4FB3FF", "#C9ECFF"] : ["#7CC8FF", "#DDF2FF"],
+      dusk:  ["#6B5BD6", "#FF9A6B"],
+      night: ["#1B1846", "#3C3779"]
+    }[ph];
+    var s = '<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + SKY[0] + '"/><stop offset="1" stop-color="' + SKY[1] + '"/></linearGradient></defs>';
+    s += '<rect width="160" height="100" fill="url(#skyG)"/>';
+    // stars
+    if (ph === "night" || ph === "dawn") {
+      var st = [[12, 10], [30, 22], [52, 8], [70, 18], [96, 9], [118, 20], [140, 12], [150, 30], [84, 28], [22, 38]];
+      st.forEach(function (p, i) { s += '<circle class="twinkle" style="animation-delay:' + (i * .37).toFixed(2) + 's" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i % 3 ? .9 : 1.4) + '" fill="#FFF6C9" opacity="' + (ph === "dawn" ? .4 : .95) + '"/>'; });
+    }
+    // sun: 6:00 -> 19:00 across the sky
+    if (h >= 5.5 && h <= 19.5) {
+      var t = Math.max(0, Math.min(1, (h - 6) / 13)), sx = 12 + 136 * t, sy = 78 - 62 * Math.sin(Math.PI * t);
+      var sc = ph === "dusk" || ph === "dawn" ? "#FF8A4C" : "#FFD95A";
+      s += '<circle cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="13" fill="' + sc + '" opacity=".25"/><circle cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="8.5" fill="' + sc + '"/>';
+    }
+    // moon: 18:00 -> 6:00, with the real phase (Chuseok always shows a big full moon)
+    var showMoon = h >= 17.5 || h < 6.5;
+    if (showMoon || hol === "chuseok") {
+      var mh = h >= 12 ? h - 18 : h + 6, mt = Math.max(0, Math.min(1, mh / 12));
+      var mx = 14 + 132 * mt, my = 70 - 52 * Math.sin(Math.PI * mt), mr = 7;
+      if (hol === "chuseok") { mx = 40; my = 24; mr = 12; }
+      var age = hol === "chuseok" ? 14.8 : moonAge(d), p = age / 29.530588;
+      var sh = p < .5 ? -2 * mr * (p / .5) : 2 * mr * (1 - (p - .5) / .5); // shadow disc offset
+      s += '<defs><clipPath id="moonC"><circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="' + mr + '"/></clipPath></defs>';
+      s += '<circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="' + (mr + 5) + '" fill="#FFF1B8" opacity="' + (hol === "chuseok" ? .3 : .15) + '"/>';
+      s += '<circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="' + mr + '" fill="#FFF1B8"/>';
+      if (Math.abs(sh) < 2 * mr - .3) s += '<circle clip-path="url(#moonC)" cx="' + (mx + sh).toFixed(1) + '" cy="' + my.toFixed(1) + '" r="' + mr + '" fill="' + SKY[0] + '" opacity=".93"/>';
+      if (hol === "chuseok") s += '<circle cx="' + (mx - 4) + '" cy="' + (my - 2) + '" r="2" fill="#F3E2A0"/><circle cx="' + (mx + 3) + '" cy="' + (my + 4) + '" r="1.5" fill="#F3E2A0"/>';
+    }
+    // clouds (fewer at night)
+    var cloudCol = ph === "night" ? "#5A548F" : ph === "dusk" ? "#FFC7B0" : "#FFFFFF";
+    s += '<g class="drift" opacity="' + (ph === "night" ? .6 : .95) + '"><ellipse cx="44" cy="40" rx="15" ry="5" fill="' + cloudCol + '"/><ellipse cx="38" cy="36" rx="7" ry="5" fill="' + cloudCol + '"/><ellipse cx="48" cy="35" rx="6" ry="4.5" fill="' + cloudCol + '"/></g>';
+    s += '<g class="drift slow" opacity="' + (ph === "night" ? .5 : .9) + '"><ellipse cx="118" cy="30" rx="12" ry="4" fill="' + cloudCol + '"/><ellipse cx="114" cy="27" rx="5.5" ry="4" fill="' + cloudCol + '"/></g>';
+    // holiday sky things
+    if (hol === "halloween") {
+      [[60, 30, 0], [92, 22, .8], [76, 44, 1.6]].forEach(function (b) { s += '<g class="bat" style="animation-delay:' + b[2] + 's"><path transform="translate(' + b[0] + ' ' + b[1] + ')" d="M0 0 q-4 -4 -9 -1 q3 1 3 4 q3 -2 6 -1 q3 -1 6 1 q0 -3 3 -4 q-5 -3 -9 1z" fill="#2E2A3A"/></g>'; });
+    }
+    if (hol === "seollal") {
+      s += '<g class="kite"><path d="M108 50 Q96 70 84 76 Q72 80 64 92" stroke="#fff" stroke-width=".8" fill="none" opacity=".8"/><path d="M100 30 L116 30 L116 48 L100 48 Z" fill="#FFFFFF" stroke="#6B4E3D" stroke-width="1"/><circle cx="108" cy="39" r="3.5" fill="#E8465A"/><path d="M100 30 L108 36 L116 30" stroke="#4D9BD8" stroke-width="1.4" fill="none"/></g>';
+    }
+    if (hol === "kids") {
+      [[34, 34, "#FF8FB1"], [46, 28, "#FFD34D"], [58, 36, "#8FD0FF"]].forEach(function (b, i) { s += '<g class="balloon" style="animation-delay:' + (i * .5) + 's"><path d="M' + b[0] + ' ' + (b[1] + 7) + ' q2 10 -2 22" stroke="#fff" stroke-width=".7" fill="none"/><ellipse cx="' + b[0] + '" cy="' + b[1] + '" rx="5" ry="6.5" fill="' + b[2] + '" stroke="#6B4E3D" stroke-width=".8"/></g>'; });
+    }
+    // ground + tree by season
+    var GROUND = { spring: ["#B5E8A2", "#9BDB88"], summer: ["#86D873", "#6BC45A"], autumn: ["#E3C27A", "#CFA65E"], winter: ["#F7FAFD", "#DDE8F3"] }[se];
+    s += '<path d="M0 78 Q40 66 80 74 Q120 82 160 70 V100 H0 Z" fill="' + GROUND[1] + '"/><path d="M0 86 Q50 76 100 84 Q130 88 160 80 V100 H0 Z" fill="' + GROUND[0] + '"/>';
+    var tx = 128, ty = 80;
+    s += '<path d="M' + tx + ' ' + ty + ' V52 M' + tx + ' 62 L' + (tx - 9) + ' 54 M' + tx + ' 58 L' + (tx + 8) + ' 50" stroke="#8E6440" stroke-width="3.2" stroke-linecap="round" fill="none"/>';
+    if (se === "spring") [[118, 46, 9, "#FFC2D6"], [134, 44, 10, "#FFB3CB"], [127, 36, 9, "#FFD6E3"], [122, 52, 6, "#FFB3CB"], [137, 53, 6, "#FFC2D6"]].forEach(function (b) { s += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="' + b[3] + '"/>'; });
+    else if (se === "summer") [[118, 46, 10, "#5DBB55"], [136, 44, 11, "#4FAE48"], [127, 34, 10, "#6CC963"], [122, 52, 7, "#4FAE48"], [138, 54, 7, "#5DBB55"]].forEach(function (b) { s += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="' + b[3] + '"/>'; });
+    else if (se === "autumn") [[118, 46, 9, "#F08A3C"], [135, 44, 10, "#E5533D"], [127, 35, 9, "#F6B23C"], [122, 52, 6, "#E5533D"], [138, 53, 6, "#F08A3C"]].forEach(function (b) { s += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="' + b[3] + '"/>'; });
+    else s += '<path d="M' + (tx - 9) + ' 54 l-5 -6 M' + (tx + 8) + ' 50 l4 -7 M' + tx + ' 52 l-3 -8 M' + tx + ' 52 l4 -9" stroke="#8E6440" stroke-width="2" stroke-linecap="round"/><path d="M' + (tx - 13) + ' 50 q3 -2 5 0 M' + (tx + 10) + ' 45 q3 -2 5 0 M' + (tx - 4) + ' 45 q3 -2 5 0" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/>';
+    // holiday ground things
+    if (hol === "christmas" || (se === "winter" && !hol)) {
+      s += '<circle cx="34" cy="80" r="7" fill="#fff" stroke="#C9D7E6" stroke-width="1"/><circle cx="34" cy="70" r="5" fill="#fff" stroke="#C9D7E6" stroke-width="1"/><circle cx="32.3" cy="69" r=".8" fill="#2E2A3A"/><circle cx="35.7" cy="69" r=".8" fill="#2E2A3A"/><path d="M34 70.5 l3 1 -3 .6z" fill="#FF9B5A"/>';
+      if (hol === "christmas") s += '<path d="M29 66 Q34 59 39 66 Z" fill="#E8465A"/><circle cx="39" cy="66" r="1.3" fill="#fff"/><path d="M29 74 h10" stroke="#E8465A" stroke-width="1.8"/>';
+    }
+    if (hol === "halloween") s += '<ellipse cx="30" cy="82" rx="7" ry="5.5" fill="#F08A3C" stroke="#6B4E3D" stroke-width=".8"/><path d="M30 76.5 v-2.5" stroke="#5A8A3C" stroke-width="1.6"/><path d="M27 81 l1.2 -1.6 1.2 1.6z M31.6 81 l1.2 -1.6 1.2 1.6z M27.5 84 q2.5 1.6 5 0" fill="#FFE07A" stroke="#FFE07A" stroke-width=".6"/>';
+    if (hol === "kids") s += '<g transform="translate(30 70)"><path d="M0 0 V14" stroke="#8E6440" stroke-width="1.4"/><g class="spin"><path d="M0 0 L0 -7 L4 -3 Z" fill="#FF8FB1"/><path d="M0 0 L7 0 L3 4 Z" fill="#FFD34D"/><path d="M0 0 L0 7 L-4 3 Z" fill="#8FD0FF"/><path d="M0 0 L-7 0 L-3 -4 Z" fill="#7FE0BF"/></g></g>';
+    // darker outside at night
+    if (ph === "night") s += '<rect width="160" height="100" fill="#141238" opacity=".28"/>';
+    s += '</svg>';
+    return s;
+  }
+
+  var sceneKey = "";
+  function renderScene(force) {
+    if (!state) return;
+    var d = new Date(), se = seasonOf(d), hol = holidayOf(d), ph = phaseOf(hourOf(d));
+    var key = se + hol + ph + Math.floor((d.getHours() * 60 + d.getMinutes()) / 10) + state.color;
+    if (key === sceneKey && !force) return;
+    var particlesChanged = sceneKey.slice(0, 20) !== key.slice(0, 20);
+    sceneKey = key;
+    var w = $("window");
+    w.querySelector(".view").innerHTML = windowSVG(d);
+    // falling things outside the window: petals, fireflies, leaves, snow
+    var fall = w.querySelector(".fall");
+    if (particlesChanged || !fall.childElementCount) {
+      var kind = se === "spring" ? "petal" : se === "autumn" ? "leaf" : se === "winter" ? "snow" : (ph === "night" ? "firefly" : "");
+      var html = "";
+      if (kind) for (var i = 0; i < 12; i++) {
+        html += '<i class="' + kind + '" style="left:' + (Math.random() * 100).toFixed(1) + '%;animation-delay:-' + (Math.random() * 6).toFixed(2) + 's;animation-duration:' + (4 + Math.random() * 4).toFixed(2) + 's' +
+          (kind === "leaf" ? ';background:' + ["#F08A3C", "#E5533D", "#F6B23C"][i % 3] : "") + '"></i>';
+      }
+      fall.innerHTML = html;
+    }
+    // room decorations + label
+    var room = $("room");
+    room.dataset.season = se; room.dataset.holiday = hol || "";
+    $("decor").innerHTML = decorHTML(hol);
+    $("seasonTag").textContent = SEASON_NAME[se] + (hol ? " · " + HOLIDAY[hol].name : "");
+    // say hello once a day during a holiday
+    var today = d.toDateString();
+    if (hol && state.lastGreet !== today && !state.sleeping) {
+      state.lastGreet = today; save();
+      setTimeout(function () { if (!busy && $("modal").hidden) { say(HOLIDAY[hol].hello, 3600); sfx("bark2"); } }, 2200);
+    }
+  }
+
+  function decorHTML(hol) {
+    if (!hol) return "";
+    var c = colorOf(state.color), g = "", corner = "", i;
+    // garland across the top of the wall
+    var cols = { christmas: ["#E8465A", "#FFD34D", "#5DBB55", "#7CC8FF"], halloween: ["#F08A3C", "#7B5BD6", "#2E2A3A"], seollal: ["#FF6B6B", "#FFD34D", "#7FE0BF", "#7CC8FF", "#C2A9FF"], chuseok: ["#FF6B6B", "#FFD34D", "#7FE0BF", "#7CC8FF", "#C2A9FF"], kids: ["#FF8FB1", "#FFD34D", "#8FD0FF", "#7FE0BF"] }[hol];
+    g = '<svg class="garland" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q100 30 200 8 Q300 30 400 6" stroke="#6B4E3D" stroke-width="1.6" fill="none"/>';
+    for (i = 0; i < 16; i++) {
+      var x = 12 + i * 25, y = x < 200 ? 6 + 24 * Math.sin(Math.PI * x / 200) * .78 : 8 + 22 * Math.sin(Math.PI * (x - 200) / 200) * .78, col = cols[i % cols.length];
+      if (hol === "christmas") g += '<ellipse class="bulb" style="animation-delay:' + (i % 4 * .35) + 's" cx="' + x + '" cy="' + (y + 6) + '" rx="3.6" ry="5.4" fill="' + col + '" stroke="#6B4E3D" stroke-width="1"/>';
+      else g += '<path d="M' + (x - 7) + ' ' + y + ' L' + (x + 7) + ' ' + y + ' L' + x + ' ' + (y + 15) + ' Z" fill="' + col + '" stroke="#6B4E3D" stroke-width="1"/>';
+    }
+    g += '</svg>';
+    if (hol === "christmas") corner = '<svg class="corner" viewBox="0 0 80 110" aria-hidden="true"><rect x="34" y="88" width="12" height="14" fill="#8E6440" stroke="#6B4E3D" stroke-width="2"/><path d="M40 6 L66 50 H54 L72 82 H8 L26 50 H14 Z" fill="#4FAE48" stroke="#6B4E3D" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M' + "40 4 l3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1z" + '" fill="#FFD34D" stroke="#6B4E3D" stroke-width="1.2"/>' +
+      [[30, 44, "#E8465A"], [50, 40, "#FFD34D"], [24, 70, "#7CC8FF"], [44, 64, "#FF8FB1"], [58, 74, "#FFD34D"], [36, 78, "#E8465A"]].map(function (b, k) { return '<circle class="bulb" style="animation-delay:' + (k * .3) + 's" cx="' + b[0] + '" cy="' + b[1] + '" r="3.6" fill="' + b[2] + '"/>'; }).join("") +
+      '<rect x="56" y="92" width="18" height="12" rx="2" fill="' + c.main + '" stroke="#6B4E3D" stroke-width="2"/><path d="M65 92 v12 M56 98 h18" stroke="#fff" stroke-width="2"/></svg>';
+    else if (hol === "halloween") corner = '<svg class="corner" viewBox="0 0 80 70" aria-hidden="true"><ellipse cx="40" cy="44" rx="32" ry="24" fill="#F08A3C" stroke="#6B4E3D" stroke-width="2.5"/><path d="M26 22 Q40 30 54 22 M40 20 V44" stroke="#D9702A" stroke-width="2" fill="none"/><path d="M40 20 q2 -10 8 -12" stroke="#5A8A3C" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<path class="glow" d="M26 40 l6 -8 6 8z M42 40 l6 -8 6 8z M26 52 q14 10 28 0 l-4 4 -4 -3 -4 3 -4 -3 -4 3 -4 -3z" fill="#FFE07A"/></svg>';
+    else if (hol === "seollal") corner = '<svg class="corner" viewBox="0 0 70 80" aria-hidden="true"><path d="M20 20 Q35 12 50 20 L46 26 Q35 22 24 26 Z" fill="#FFD34D" stroke="#6B4E3D" stroke-width="2"/><path d="M24 26 Q6 40 12 62 Q20 76 35 76 Q50 76 58 62 Q64 40 46 26 Z" fill="#E8465A" stroke="#6B4E3D" stroke-width="2.5"/><circle cx="35" cy="52" r="10" fill="#FFD34D"/><text x="35" y="57" text-anchor="middle" font-size="14" font-family="Jua, sans-serif" fill="#E8465A">福</text><path d="M30 12 q5 -8 10 0" stroke="#7CC8FF" stroke-width="3" fill="none"/></svg>';
+    else if (hol === "chuseok") corner = '<svg class="corner" viewBox="0 0 90 50" aria-hidden="true"><ellipse cx="45" cy="38" rx="40" ry="10" fill="#fff" stroke="#6B4E3D" stroke-width="2.5"/>' +
+      [[28, 30, "#FFFFFF"], [42, 28, "#FFC2D6"], [56, 30, "#B5E8A2"], [35, 22, "#FFE07A"], [50, 21, "#FFFFFF"]].map(function (b) { return '<path d="M' + (b[0] - 8) + ' ' + b[1] + ' q8 -12 16 0 q-8 5 -16 0z" fill="' + b[2] + '" stroke="#6B4E3D" stroke-width="1.6"/>'; }).join("") + '</svg>';
+    else if (hol === "kids") corner = '<svg class="corner" viewBox="0 0 70 110" aria-hidden="true">' +
+      [[20, 30, "#FF8FB1"], [42, 20, "#FFD34D"], [56, 40, "#8FD0FF"]].map(function (b, k) { return '<g class="balloon" style="animation-delay:' + (k * .4) + 's"><path d="M' + b[0] + ' ' + (b[1] + 13) + ' Q' + (b[0] + 4) + ' 70 34 104" stroke="#6B4E3D" stroke-width="1.2" fill="none"/><ellipse cx="' + b[0] + '" cy="' + b[1] + '" rx="11" ry="13" fill="' + b[2] + '" stroke="#6B4E3D" stroke-width="2"/><ellipse cx="' + (b[0] - 4) + '" cy="' + (b[1] - 5) + '" rx="2.5" ry="4" fill="#fff" opacity=".7"/></g>'; }).join("") + '</svg>';
+    return g + corner;
+  }
+
   /* ================= settings ================= */
   function openSettings(confirmReset) {
     var html = '<h1>설정</h1>';
@@ -2539,6 +2722,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   setInterval(tick, 5000);
   setInterval(function () { if (state) { checkNight(); idleTalk(); } }, 4000);
   setInterval(function () { if (state) checkGrowth(); }, 60000);
+  setInterval(function () { if (state && !document.hidden) renderScene(); }, 30000);
 
   if (state) {
     state.owned = state.owned || []; state.wear = state.wear || {};
