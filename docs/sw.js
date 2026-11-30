@@ -1,6 +1,6 @@
 // Offline support: keep the game files on the phone. The cache name changes with every build,
 // so a new version replaces the old one the next time the game is opened online.
-const CACHE = "mungmung-2fc1a8f12d";
+const CACHE = "mungmung-0f4eca154a";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
