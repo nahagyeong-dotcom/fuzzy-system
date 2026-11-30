@@ -171,3 +171,9 @@
 - 이미 키우던 기기는 다음 접속 때 한 번 "주인님 이름이 뭐예요?" 물어봄 (나중에 하기 가능)
 - 설정 > 내 이름에서 바꾸기
 - 말풍선이 두 줄까지 늘어나도록 바꿈 (긴 문장이 잘리지 않게)
+
+## 로그인 없이 휴대폰에 설치하기 (GitHub Pages)
+- 주소: https://nahagyeong-dotcom.github.io/fuzzy-system/ (저장소 설정에서 Pages를 켜야 열림)
+- `docs/` 폴더가 배포용: 게임을 완전한 HTML 문서로 감싸고, 앱 정보(manifest), 홈 화면 아이콘, 오프라인용 서비스 워커를 넣음
+- 홈 화면에 추가하면 주소창 없이 전체 화면 앱처럼 열리고, 한 번 연 뒤에는 인터넷 없이도 실행됨
+- 게임을 고친 뒤에는 `python3 tools/build_pages.py`로 docs/를 다시 만들어야 반영됨 (아이콘은 `node tools/make_icons.js`)
