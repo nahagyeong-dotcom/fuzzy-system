@@ -129,6 +129,25 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 .dog .tail { transform-box: view-box; transform-origin: 140px 158px; }
 .dog.wag .tail { animation: wag .28s ease-in-out infinite alternate; }
 .dog.jump { animation: jump .55s ease-out 2; }
+.dog.eat .head-g { animation: eatDip .26s ease-in-out infinite alternate; transform-box: view-box; transform-origin: 100px 138px; }
+@keyframes eatDip { from { transform: translate(16px, 20px) rotate(16deg); } to { transform: translate(20px, 30px) rotate(10deg); } }
+.care-fx { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.care-fx > div { position: absolute; }
+.care-fx svg { display: block; width: 100%; height: auto; overflow: visible; }
+.bowl2 { transform: translate(-50%,-100%); z-index: 2; }
+.bag { transform: translate(-50%,-50%); z-index: 3; }
+.kib { width: 9px; height: 7px; border-radius: 50%; background: #A8693A; border: 1.5px solid #6B4E3D; z-index: 3; }
+.yum { font-family: var(--font-display); font-size: 1.3rem; color: #fff; -webkit-text-stroke: 4px #C98848; paint-order: stroke fill; white-space: nowrap; z-index: 4; }
+.drop { border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; z-index: 4; }
+.sparkle { width: 26px; z-index: 4; }
+.tub { transform: translate(-50%,0); z-index: 2; }
+.duck { transform: translate(-50%,-50%); z-index: 3; }
+.shower { transform: translate(-50%,-50%); z-index: 3; }
+.rain { width: 3px; border-radius: 2px; background: linear-gradient(rgba(143,208,255,0), #8FD0FF); z-index: 3; }
+.foam-layer { position: absolute; inset: 0; z-index: 1; }
+.foam { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 45%, #E8F5FF 70%, #CFE9FF); box-shadow: 0 0 0 2px rgba(255,255,255,.9), 6px -3px 0 -2px #fff, -5px 4px 0 -3px #fff; transform: translate(-50%,-50%); }
+.bath-meter { width: 52px; flex: 0 0 auto; height: 10px; border-radius: 999px; background: #F2ECEF; overflow: hidden; }
+.bath-meter i { display: block; height: 100%; width: 0; background: #8FD0FF; border-radius: inherit; transition: width .2s; }
 .dog.chomp .head-g { animation: chomp .3s ease-in-out 4; transform-box: view-box; transform-origin: 100px 130px; }
 .dog.shake { animation: shake .12s linear 6; }
 .dog.sleep { animation: breathe 4.5s ease-in-out infinite; }
@@ -171,8 +190,8 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 .ball { position: absolute; z-index: 5; width: 34px; height: 34px; pointer-events: none; animation: ballArc 1.1s ease-in-out forwards; }
 .bowl { position: absolute; z-index: 3; left: 50%; bottom: 5%; transform: translateX(-120%); width: 70px; pointer-events: none; animation: popIn .25s ease-out; }
 .bath-hint {
-  position: absolute; left: 50%; top: 12px; transform: translateX(-50%);
-  z-index: 6; display: flex; align-items: center; gap: 10px;
+  position: absolute; left: 50%; top: 12px; transform: translateX(-50%); max-width: calc(100% - 16px);
+  z-index: 6; display: flex; align-items: center; gap: 8px; font-size: .95rem;
   background: var(--paper); border-radius: 999px; padding: 6px 6px 6px 16px; white-space: nowrap;
   font-family: var(--font-display); box-shadow: 0 3px 0 rgba(0,0,0,.08);
 }
@@ -866,14 +885,14 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   function renderDog() {
     var cls = "";
     var old = $("dogWrap").querySelector(".dog");
-    if (old) ["jump", "chomp", "shake"].forEach(function (k) { if (old.classList.contains(k)) cls += " " + k; });
+    if (old) ["jump", "chomp", "shake", "eat"].forEach(function (k) { if (old.classList.contains(k)) cls += " " + k; });
     var flies = !state.sleeping && state.stats.clean < 30;
     $("dogWrap").innerHTML = dogSVG(state.breed, mood(), state.color, dirtLevel(), state.wear, null, stageNow()) +
       (flies ? '<span class="fly"></span><span class="fly f2"></span>' : "");
     if (cls) $("dogWrap").querySelector(".dog").className.baseVal += cls;
     // need bubble: shows what the dog wants; tapping it does that care action
     var base = baseMood(), need = state.sleeping ? null : needKey(), badge = $("needBadge");
-    badge.hidden = !need || bathing;
+    badge.hidden = !need || bathing || busy;
     if (need) {
       var ic = ""; STATS.forEach(function (x) { if (x.key === need) ic = x.ic; });
       badge.innerHTML = ic; badge.dataset.act = NEED[need].act;
@@ -1031,21 +1050,127 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     else if (kind === "play") showPlayMenu();
     else if (kind === "sleep") toggleSleep();
   }
+  /* ---- shared helpers for care animations ---- */
+  var RM = false;
+  try { RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  function dogBox() { // dog position inside the room, in px
+    var r = $("room").getBoundingClientRect(), d = $("dogWrap").getBoundingClientRect();
+    return { x: d.left - r.left, y: d.top - r.top, w: d.width, h: d.height };
+  }
+  function careLayer() {
+    var l = document.createElement("div");
+    l.className = "care-fx"; $("room").appendChild(l);
+    return l;
+  }
+  function el(parent, cls, html, css) {
+    var e = document.createElement("div");
+    e.className = cls; if (html) e.innerHTML = html;
+    for (var k in css || {}) e.style[k] = css[k];
+    parent.appendChild(e);
+    return e;
+  }
+  function anim(e, frames, opt) {
+    if (!e.animate) return { finished: Promise.resolve() };
+    if (RM) opt = Object.assign({}, opt, { duration: Math.min(opt.duration || 300, 60), delay: 0 });
+    var a = e.animate(frames, Object.assign({ fill: "forwards" }, opt));
+    if (!a.finished) a.finished = new Promise(function (res) { a.onfinish = res; });
+    return a;
+  }
+  function later(ms, fn) { return setTimeout(fn, RM ? Math.min(ms, 120) : ms); }
+  function spray(layer, cx, cy, n, color, reach, up) { // little particles flying out in an arc
+    for (var i = 0; i < n; i++) {
+      var a = Math.PI * (up ? (1.1 + Math.random() * .8) : Math.random() * 2), r = reach * (.6 + Math.random() * .5);
+      var dx = Math.cos(a) * r, dy = Math.sin(a) * r;
+      var p = el(layer, "drop", "", { left: cx + "px", top: cy + "px", background: color, width: (5 + Math.random() * 5) + "px" });
+      p.style.height = p.style.width;
+      anim(p, [{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+               { transform: "translate(calc(-50% + " + dx * .7 + "px), calc(-50% + " + (dy * .7 - reach * .25) + "px)) scale(1)", opacity: 1, offset: .5 },
+               { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + (dy + reach * .35) + "px)) scale(.6)", opacity: 0 }],
+        { duration: 520 + Math.random() * 260, easing: "ease-out" });
+    }
+  }
+  function sparkles(layer, b, n) {
+    for (var i = 0; i < n; i++) {
+      var s = el(layer, "sparkle", '<svg viewBox="0 0 20 20"><path d="M10 0 L12.5 7.5 L20 10 L12.5 12.5 L10 20 L7.5 12.5 L0 10 L7.5 7.5 Z" fill="#FFE07A" stroke="#fff" stroke-width="1"/></svg>',
+        { left: (b.x + b.w * (.15 + Math.random() * .7)) + "px", top: (b.y + b.h * (.1 + Math.random() * .75)) + "px" });
+      anim(s, [{ transform: "translate(-50%,-50%) scale(0) rotate(0)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.2) rotate(90deg)", opacity: 1, offset: .4 }, { transform: "translate(-50%,-50%) scale(0) rotate(180deg)", opacity: 0 }],
+        { duration: 750, delay: i * 110, easing: "ease-out" });
+    }
+  }
+
+  /* ---- feeding: bowl slides in, kibble pours from the bag, the dog digs in ---- */
   function feed() {
     if (state.stats.hunger >= 95) { sfx("nope"); say("배불러요! 나중에 먹을래요"); return; }
     busy = true;
-    var bowl = document.createElement("div");
-    bowl.className = "bowl";
-    bowl.innerHTML = '<svg viewBox="0 0 70 40"><path d="M4 14h62c0 14-14 22-31 22S4 28 4 14z" fill="' + colorOf(state.color).main + '" stroke="' + OL + '" stroke-width="3" stroke-linejoin="round"/><ellipse cx="35" cy="14" rx="31" ry="7" fill="#C9874A" stroke="' + OL + '" stroke-width="3"/><circle cx="26" cy="11" r="4" fill="#8E5A2E"/><circle cx="38" cy="10" r="4" fill="#8E5A2E"/><circle cx="46" cy="13" r="3.5" fill="#8E5A2E"/></svg>';
-    $("room").appendChild(bowl);
-    flash("happy", 1600);
-    animateDog("chomp", 1250); sfx("chomp");
-    say(["냠냠! 맛있어요", "와앙~ 최고의 밥!", "냠냠냠, 고마워요"][Math.floor(Math.random() * 3)]);
-    setTimeout(function () {
-      bowl.remove();
+    $("needBadge").hidden = true;
+    var c = colorOf(state.color), b = dogBox(), L = careLayer();
+    var bw = b.w * .46, KIB = 11, BX = b.x + b.w * .8; // bowl centre x: in front of the dog, to its right
+    var kib = "";
+    for (var i = 0; i < KIB; i++) {
+      var kx = 28 + (i % 6) * 9 + (Math.floor(i / 6) % 2) * 4.5, ky = 15 - Math.floor(i / 6) * 4 + (i % 2) * 1.2;
+      kib += '<ellipse class="k" data-k="' + i + '" cx="' + kx + '" cy="' + ky + '" rx="4.4" ry="3.6" fill="' + (i % 3 ? "#A8693A" : "#C98848") + '" stroke="#6B4E3D" stroke-width="1.2" opacity="0"/>';
+    }
+    var bowl = el(L, "bowl2", '<svg viewBox="0 0 100 46"><ellipse cx="50" cy="16" rx="44" ry="9" fill="#7A5236" stroke="' + OL + '" stroke-width="3"/>' + kib +
+      '<path d="M6 16 h88 c0 16-18 28-44 28 S6 32 6 16 z" fill="' + c.main + '" stroke="' + OL + '" stroke-width="3" stroke-linejoin="round"/><path d="M14 24 q36 10 72 0" stroke="#fff" stroke-width="3" fill="none" opacity=".55"/>' +
+      '<path d="M46 31 a3 3 0 1 1 4 0 a3 3 0 1 1 4 0 l-4 5 z" fill="#fff" opacity=".8"/></svg>',
+      { width: bw + "px", left: BX + "px", top: (b.y + b.h * 1.0) + "px" });
+    anim(bowl, [{ transform: "translate(160%,-100%) rotate(8deg)" }, { transform: "translate(-50%,-100%) rotate(0)" }], { duration: 420, easing: "cubic-bezier(.3,1.5,.6,1)" });
+    sfx("tap");
+    // pet-food bag pours from the upper right
+    var bagW = b.w * .28, bagX = BX + b.w * .2, bagY = b.y + b.h * .3;
+    var bag = el(L, "bag", '<svg viewBox="0 0 60 76"><path d="M8 10 L52 10 L56 72 L4 72 Z" fill="#FFF3E2" stroke="' + OL + '" stroke-width="3" stroke-linejoin="round"/><path d="M8 10 L14 2 L46 2 L52 10" fill="#F2D27A" stroke="' + OL + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<rect x="12" y="26" width="36" height="30" rx="8" fill="' + c.main + '"/><circle cx="30" cy="44" r="5" fill="#fff"/><circle cx="22" cy="36" r="3" fill="#fff"/><circle cx="30" cy="33" r="3" fill="#fff"/><circle cx="38" cy="36" r="3" fill="#fff"/></svg>',
+      { width: bagW + "px", left: bagX + "px", top: bagY + "px" });
+    anim(bag, [{ transform: "translate(-50%,-50%) translateY(-60px) rotate(0)", opacity: 0 }, { transform: "translate(-50%,-50%) rotate(0)", opacity: 1, offset: .3 }, { transform: "translate(-50%,-50%) rotate(-118deg)", opacity: 1 }],
+      { duration: 650, delay: 150, easing: "ease-out" });
+    say("밥이다! 꼬리가 저절로 흔들려요");
+    flash("happy", 3400);
+    // kibble falls from the spout into the bowl, one by one
+    var spoutX = bagX - bagW * .55, spoutY = bagY - bagW * .1;
+    var bowlTop = b.y + b.h * 1.0 - bw * .44;
+    for (i = 0; i < KIB; i++) (function (k) {
+      later(700 + k * 70, function () {
+        var tx = BX - bw * .5 + bw * ((28 + (k % 6) * 9) / 100), ty = bowlTop + bw * .1;
+        var p = el(L, "kib", "", { left: spoutX + "px", top: spoutY + "px" });
+        anim(p, [{ transform: "translate(-50%,-50%) rotate(0)" }, { transform: "translate(calc(-50% + " + (tx - spoutX) + "px), calc(-50% + " + (ty - spoutY) + "px)) rotate(" + (200 + Math.random() * 300) + "deg)" }],
+          { duration: 360, easing: "cubic-bezier(.45,0,.9,.6)" }).finished.then(function () {
+            p.remove();
+            var kk = bowl.querySelector('[data-k="' + k + '"]'); if (kk) kk.setAttribute("opacity", "1");
+            if (k % 2 === 0) sfx("kibble");
+          });
+      });
+    })(i);
+    // bag goes away, dog bends down and munches
+    later(700 + KIB * 70 + 380, function () {
+      anim(bag, [{ transform: "translate(-50%,-50%) rotate(-118deg)", opacity: 1 }, { transform: "translate(-50%,-50%) translate(60px,-40px) rotate(-60deg)", opacity: 0 }], { duration: 300 });
+      var d = $("dogWrap").querySelector(".dog"); if (d) d.classList.add("eat");
+    });
+    var BITES = 6, t0 = 700 + KIB * 70 + 520;
+    for (i = 0; i < BITES; i++) (function (n) {
+      later(t0 + n * 260, function () {
+        var left = bowl.querySelectorAll('.k[opacity="1"]');
+        for (var j = 0; j < 2 && j < left.length; j++) left[left.length - 1 - j].setAttribute("opacity", "0");
+        sfx("bite");
+        var cxp = BX, cyp = bowlTop + bw * .05;
+        spray(L, cxp + (Math.random() - .5) * bw * .4, cyp, 3, "#A8693A", b.w * .16, true);
+        var word = el(L, "yum", n % 2 ? "냠!" : "냠냠", { left: (cxp + (n % 2 ? .12 : .3) * b.w) + "px", top: (b.y + b.h * (n % 2 ? .62 : .5)) + "px" });
+        anim(word, [{ transform: "translate(-50%,-50%) scale(.4) rotate(" + (n % 2 ? -12 : 12) + "deg)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.15)", opacity: 1, offset: .3 }, { transform: "translate(-50%,-90%) scale(1)", opacity: 0 }], { duration: 650 });
+      });
+    })(i);
+    // finished: lift head, lick lips, shiny empty bowl
+    later(t0 + BITES * 260 + 120, function () {
+      var d = $("dogWrap").querySelector(".dog"); if (d) d.classList.remove("eat");
+      bowl.querySelectorAll(".k").forEach(function (k) { k.setAttribute("opacity", "0"); });
+      sparkles(L, { x: BX - bw * .5, y: bowlTop - bw * .1, w: bw, h: bw * .4 }, 3);
+      animateDog("jump", 1100);
+      say(["냠냠! 정말 맛있었어요", "그릇까지 싹싹 비웠어요!", "배불러요~ 고마워요"][Math.floor(Math.random() * 3)]);
       bump("hunger", 32); bump("mood", 5);
-      giveHearts(2); renderGauges(); busy = false;
-    }, 1300);
+      giveHearts(2); renderGauges();
+    });
+    later(t0 + BITES * 260 + 1100, function () {
+      anim(bowl, [{ transform: "translate(-50%,-100%)", opacity: 1 }, { transform: "translate(180%,-100%) rotate(10deg)", opacity: 0 }], { duration: 380, easing: "ease-in" }).finished.then(function () { L.remove(); renderDog(); });
+      busy = false;
+    });
   }
   function play() {
     if (state.stats.energy < 30) { sfx("nope"); say("너무 졸려서 못 놀겠어요… 재워주세요"); return; }
@@ -1071,51 +1196,120 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     } else {
       state.sleeping = true;
       renderAll(); sfx("sleep"); say("포근해요… 잘 자요"); save();
-      if (state.stats.energy < 90) giveHearts(1);
+      // a heart only when the dog was really tired, and at most once every 4 hours (no sleep/wake farming)
+      if (state.stats.energy < 40 && Date.now() - (state.lastSleepHeart || 0) > 4 * 3600000) { state.lastSleepHeart = Date.now(); giveHearts(1); }
     }
   }
 
   /* bath: rub the dog to make bubbles */
-  var bathGain = 0, lastRub = 0;
+  /* ---- bath: tub rises, shower, rub to build foam, rinse, shake dry ---- */
+  var bathGain = 0, lastRub = 0, bathL = null, foamN = 0, bathEnding = false;
+  function shower(L, b, ms) {
+    var head = el(L, "shower", '<svg viewBox="0 0 70 50"><path d="M64 0 V14 Q64 20 56 20 H40" stroke="#B7AFBF" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M14 18 H46 L42 30 H18 Z" fill="#D9D3DE" stroke="' + OL + '" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+      { width: b.w * .42 + "px", left: (b.x + b.w * .62) + "px", top: (b.y - b.w * .02) + "px" });
+    anim(head, [{ transform: "translate(-50%,-50%) translateY(-50px)", opacity: 0 }, { transform: "translate(-50%,-50%)", opacity: 1 }], { duration: 250 });
+    sfx("shower");
+    var drops = [];
+    for (var i = 0; i < 16; i++) {
+      var dx = b.x + b.w * (.42 + (i % 8) * .045), d = el(L, "rain", "", { left: dx + "px", top: (b.y + b.w * .08) + "px", height: b.h * .1 + "px" });
+      anim(d, [{ transform: "translateY(0)", opacity: 0 }, { transform: "translateY(" + b.h * .15 + "px)", opacity: .9, offset: .2 }, { transform: "translateY(" + b.h * .7 + "px)", opacity: 0 }],
+        { duration: 520, delay: (i * 67) % 520, iterations: Math.ceil(ms / 520), easing: "linear" });
+      drops.push(d);
+    }
+    later(ms, function () {
+      drops.forEach(function (d) { d.remove(); });
+      anim(head, [{ opacity: 1 }, { transform: "translate(-50%,-50%) translateY(-50px)", opacity: 0 }], { duration: 250 }).finished.then(function () { head.remove(); });
+    });
+  }
   function startBath() {
     if (state.stats.clean >= 96) { sfx("nope"); say("벌써 반짝반짝 깨끗해요!"); return; }
-    bathing = true; bathGain = 0;
+    bathing = true; bathGain = 0; foamN = 0; bathEnding = false;
     $("needBadge").hidden = true;
+    var b = dogBox(), c = colorOf(state.color), L = bathL = careLayer();
+    el(L, "foam-layer", "");
+    var tub = el(L, "tub", '<svg viewBox="0 0 200 92"><path d="M10 26 H190 L178 74 Q174 84 160 84 H40 Q26 84 22 74 Z" fill="#FFFFFF" stroke="' + OL + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '<path d="M4 18 Q4 12 10 12 H190 Q196 12 196 18 V24 Q196 30 190 30 H10 Q4 30 4 24 Z" fill="' + c.main + '" stroke="' + OL + '" stroke-width="3.5"/>' +
+      '<path d="M40 84 L34 92 M160 84 L166 92" stroke="' + OL + '" stroke-width="5" stroke-linecap="round"/><path d="M24 42 Q100 52 176 42" stroke="#9AD8FF" stroke-width="4" fill="none" opacity=".7"/>' +
+      '<circle cx="30" cy="12" r="9" fill="#fff" stroke="#BFE3FF" stroke-width="2"/><circle cx="46" cy="9" r="11" fill="#fff" stroke="#BFE3FF" stroke-width="2"/><circle cx="64" cy="11" r="8" fill="#fff" stroke="#BFE3FF" stroke-width="2"/>' +
+      '<circle cx="140" cy="11" r="8" fill="#fff" stroke="#BFE3FF" stroke-width="2"/><circle cx="156" cy="8" r="11" fill="#fff" stroke="#BFE3FF" stroke-width="2"/><circle cx="172" cy="12" r="8" fill="#fff" stroke="#BFE3FF" stroke-width="2"/></svg>',
+      { width: b.w * 1.05 + "px", left: (b.x + b.w * .5) + "px", top: (b.y + b.h * 1.02) + "px" });
+    anim(tub, [{ transform: "translate(-50%,0)" }, { transform: "translate(-50%,-100%)" }], { duration: 450, easing: "cubic-bezier(.3,1.4,.6,1)" });
+    var duck = el(L, "duck", '<svg viewBox="0 0 40 34"><ellipse cx="18" cy="23" rx="15" ry="9" fill="#FFD34D" stroke="' + OL + '" stroke-width="2.4"/><circle cx="25" cy="11" r="8" fill="#FFD34D" stroke="' + OL + '" stroke-width="2.4"/><path d="M32 11 l7 2 -7 3z" fill="#FF9B5A" stroke="' + OL + '" stroke-width="1.6"/><circle cx="27" cy="9" r="1.7" fill="' + OL + '"/></svg>',
+      { width: b.w * .16 + "px", left: (b.x + b.w * .17) + "px", top: (b.y + b.h * .74) + "px" });
+    anim(duck, [{ transform: "translate(-50%,-50%) translateY(-4px) rotate(-6deg)" }, { transform: "translate(-50%,-50%) translateY(3px) rotate(6deg)" }], { duration: 900, iterations: Infinity, direction: "alternate", easing: "ease-in-out", delay: 450 });
+    later(300, function () { shower(L, b, 1300); });
     var hint = document.createElement("div");
     hint.className = "bath-hint"; hint.id = "bathHint";
-    hint.innerHTML = '<span>강아지를 문질러 주세요</span><button type="button" id="bathDone">다 씻었어요</button>';
+    hint.innerHTML = '<span>문질러서 거품 내기</span><span class="bath-meter"><i id="bathMeter"></i></span><button type="button" id="bathDone">다 씻었어요</button>';
     $("room").appendChild(hint);
+    updateBathMeter();
     $("bathDone").addEventListener("click", function (e) { e.stopPropagation(); endBath(); });
     sfx("splash"); say("간지러워요~ 히히");
     renderRoom();
   }
+  function updateBathMeter() { var m = $("bathMeter"); if (m) m.style.width = Math.round(state.stats.clean) + "%"; }
   function rub(ev) {
-    if (!bathing) return;
+    if (!bathing || bathEnding) return;
     var now = Date.now();
     if (now - lastRub < 45) return;
     lastRub = now;
     var r = $("room").getBoundingClientRect(), d = $("dogWrap").getBoundingClientRect();
     var x = ev.clientX, y = ev.clientY;
-    if (x < d.left || x > d.right || y < d.top || y > d.bottom) return;
+    if (x < d.left + d.width * .15 || x > d.right - d.width * .15 || y < d.top + d.height * .1 || y > d.bottom - d.height * .12) return;
     sfx("bubble");
     fx("", "bubble-fx", x - r.left - 11 + (Math.random() * 20 - 10), y - r.top - 11 + (Math.random() * 20 - 10));
+    // foam sticks where you rub
+    var layer = bathL && bathL.querySelector(".foam-layer");
+    if (layer && foamN < 34 && Math.random() < .55) {
+      foamN++;
+      var sz = d.width * (.09 + Math.random() * .07);
+      var f = el(layer, "foam", "", { left: (x - r.left) + "px", top: (y - r.top) + "px", width: sz + "px", height: sz + "px" });
+      anim(f, [{ transform: "translate(-50%,-50%) scale(0)" }, { transform: "translate(-50%,-50%) scale(1.15)", offset: .7 }, { transform: "translate(-50%,-50%) scale(1)" }], { duration: 260, easing: "ease-out" });
+    }
     bump("clean", 1.6); bathGain += 1.6;
+    updateBathMeter();
     if (Math.random() < .25) renderGauges();
     var prevDirt = $("dogWrap").dataset.dirt;
     if (String(dirtLevel()) !== prevDirt) { $("dogWrap").dataset.dirt = dirtLevel(); renderDog(); }
     if (state.stats.clean >= 100) endBath();
   }
   function endBath() {
-    if (!bathing) return;
-    bathing = false;
+    if (!bathing || bathEnding) return;
+    bathEnding = true;
     var h = $("bathHint"); if (h) h.remove();
-    renderGauges(); renderRoom();
-    if (bathGain >= 8) {
-      animateDog("shake", 800); flash("happy", 1600); sfx("shake");
-      say("부르르! 반짝반짝해졌어요"); bump("mood", 6);
-      giveHearts(bathGain >= 30 ? 3 : 1);
-    } else say("조금 더 씻고 싶었는데…");
-    renderDog(); save();
+    var L = bathL, b = dogBox(), good = bathGain >= 8;
+    renderGauges();
+    function finish() {
+      bathing = false; bathEnding = false; bathL = null;
+      renderRoom(); renderDog();
+      if (good) {
+        var L2 = careLayer();
+        animateDog("shake", 800); flash("happy", 1800); sfx("shake");
+        for (var k = 0; k < 3; k++) later(k * 150, function () { spray(L2, b.x + b.w * .5, b.y + b.h * .55, 9, "#8FD0FF", b.w * .55, false); });
+        later(650, function () { sparkles(L2, b, 6); sfx("gold"); });
+        later(1800, function () { L2.remove(); });
+        say("부르르! 반짝반짝해졌어요"); bump("mood", 6);
+        giveHearts(bathGain >= 30 ? 3 : 1);
+      } else say("조금 더 씻고 싶었는데…");
+      save();
+    }
+    if (!L) { finish(); return; }
+    // rinse: shower washes the foam away, then the tub drops out of sight
+    var rinse = good ? 1100 : 0;
+    if (good) {
+      shower(L, b, 1000);
+      say("헹굼~ 촤아아");
+      L.querySelectorAll(".foam").forEach(function (f, i) {
+        anim(f, [{ opacity: 1 }, { transform: "translate(-50%,-50%) translateY(30px) scale(.4)", opacity: 0 }], { duration: 450, delay: 250 + i * 18, easing: "ease-in" });
+      });
+    }
+    later(rinse, function () {
+      var tub = L.querySelector(".tub"), duck = L.querySelector(".duck");
+      if (duck) duck.remove();
+      if (tub) anim(tub, [{ transform: "translate(-50%,-100%)" }, { transform: "translate(-50%,10%)" }], { duration: 320, easing: "ease-in" });
+      if (good) sfx("splash");
+      later(330, function () { L.remove(); finish(); });
+    });
   }
 
   function pet(ev) {
@@ -2309,6 +2503,9 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       dig:     function () { noise(.12, 260, .16, 0, 1.2); noise(.12, 340, .14, .15, 1.2); },
       bump:    function () { tone(150, 70, .25, "sine", .2); noise(.15, 300, .1, 0, 1); },
       jump:    function () { tone(380, 780, .14, "sine", .12); },
+      kibble:  function () { tone(1400 + Math.random() * 500, 900, .04, "sine", .07); },
+      bite:    function () { tone(300, 170, .07, "triangle", .15); noise(.06, 1100, .07, .01, 3); },
+      shower:  function () { noise(1.1, 3000, .07, 0, .5); noise(1.1, 1200, .04, .05, .6); },
       pop:     function () { tone(700, 1000, .05, "sine", .08); }
     };
     function sfx(name) {
