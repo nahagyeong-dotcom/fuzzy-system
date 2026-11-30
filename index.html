@@ -588,7 +588,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     { key: "energy", label: "기운",   ic: '<svg class="ic" viewBox="0 0 28 28"><path d="M16 3 6 16h7l-2 9 10-13h-7z" fill="#FFE07A" stroke="#6B4E3D" stroke-width="1.8" stroke-linejoin="round"/></svg>' }
   ];
   // per-hour change while away / in real time. Floor keeps the dog from ever "running out".
-  var RATE = { hunger: -2.2, clean: -1.6, mood: -2.0, energy: -1.1 };
+  var RATE = { hunger: -2.2, clean: -1.6, mood: -2.0, energy: -2.4 };
   var SLEEP_GAIN = 66;   // energy per hour while asleep (20 -> 100 in about 1h 15m)
   var FLOOR = 20;
   var HEARTS_PER_LEVEL = 15;
@@ -1340,7 +1340,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     setTimeout(function () { sfx("boing"); }, 900);
     setTimeout(function () {
       ball.remove();
-      bump("mood", 25); bump("energy", -6); bump("hunger", -4);
+      bump("mood", 25); bump("energy", -4); bump("hunger", -4);
       giveHearts(2); renderGauges(); busy = false;
     }, 1300);
   }
@@ -1921,7 +1921,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       if (newBest) state.best = score;
       var reward = Math.min(10, 1 + Math.floor(score / 6));
       advance(Date.now());
-      bump("mood", 25); bump("energy", -9); bump("hunger", -6);
+      bump("mood", 25); bump("energy", -6); bump("hunger", -6);
       giveHearts(reward);
       save();
       sfx(newBest ? "levelup" : "buy");
@@ -2089,7 +2089,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       var newBest = score > (state.bestDig || 0);
       if (newBest) state.bestDig = score;
       var hearts = Math.min(9, 1 + found * 2 + (all ? 1 + Math.floor(digsLeft / 3) : 0));
-      gameReward(hearts, 20, 6, 4);
+      gameReward(hearts, 20, 4, 4);
       sfx(newBest ? "levelup" : "buy");
       var again = state.stats.energy >= 30;
       card('<h2>' + (all ? "보물을 다 찾았어요!" : "뼈다귀 " + found + "개를 찾았어요") + '</h2>' +
@@ -2363,7 +2363,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       var sc = score(), newBest = sc > (state.bestRun || 0);
       if (newBest) state.bestRun = sc;
       var hearts = Math.min(10, 1 + Math.floor(sc / 9));
-      gameReward(hearts, 25, 9, 8);
+      gameReward(hearts, 25, 6, 8);
       sfx(newBest ? "levelup" : "buy");
       var again = state.stats.energy >= 30;
       card('<h2>' + (lives > 0 ? "산책 완료!" : "조금 쉬어 갈까요?") + '</h2>' +
