@@ -198,8 +198,8 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   position: absolute; left: calc(50% + var(--dx, 0px) * .6); bottom: calc(7% + var(--dw) * .92 + 4px);
   transform: translateX(-50%) scale(.8); opacity: 0;
   background: var(--paper); border-radius: 18px; padding: 8px 14px;
-  font-family: var(--font-display); font-size: 1.05rem; white-space: nowrap; max-width: 92%;
-  overflow: hidden; text-overflow: ellipsis;
+  font-family: var(--font-display); font-size: 1.05rem; width: max-content; max-width: 78%;
+  text-align: center; line-height: 1.3; text-wrap: balance;
   box-shadow: 0 3px 0 rgba(0,0,0,.08); z-index: 4; pointer-events: none;
   transition: opacity .2s, transform .2s, left var(--walkT, 0s) linear;
 }
@@ -439,6 +439,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 .gs-bits { position: absolute; inset: 0; pointer-events: none; }
 .gs-spark { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #FFF3B0; box-shadow: 0 0 10px 3px rgba(255,220,120,.9); }
 .gs-confetti { position: absolute; width: 10px; height: 14px; margin: -7px -5px; border-radius: 2px; }
+.owner-say { margin: -6px 0 0; text-align: center; font-family: var(--font-display); font-size: 1.4rem; color: var(--fav-deep); }
 .modal { position: fixed; inset: 0; z-index: 30; background: rgba(74,59,79,.45); display: grid; place-items: center; padding: 20px; }
 .modal .card { max-width: 360px; width: 100%; text-align: center; align-items: center; animation: popIn .3s ease-out; }
 .modal .card h2 { font-size: 1.7rem; }
@@ -666,6 +667,9 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     { key: "neck", name: "목걸이", vb: "45 112 110 76" },
     { key: "body", name: "옷", vb: "22 96 156 104" }
   ];
+  // how the dog calls the child: "하영 주인님" (just "주인님" if no name yet)
+  function owner() { return state && state.owner ? state.owner + " 주인님" : "주인님"; }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function barkPitch() { // small breeds and puppies bark higher
     if (!state) return 1.1;
     return ({ maltese: 1.3, poodle: 1.2, shiba: 1, corgi: .95 }[state.breed] || 1) * [1.18, 1.08, 1][stageNow()];
@@ -1034,7 +1038,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
         $("modal").innerHTML = '<div class="card grow-card"><p class="eyebrow">함께한 지 ' + daysTogether() + '일째, 축하해요!</p><h2>' + josa(state.name, "가") + '<br>' + STAGES[now].name + '로 자랐어요!</h2>' +
           '<div class="grow-row"><div class="was">' + dogSVG(state.breed, "normal", state.color, 0, state.wear, null, from) + '<span>' + STAGES[from].name + '</span></div><div class="arrow">→</div>' +
           '<div class="now">' + dogSVG(state.breed, "happy", state.color, 0, state.wear, null, now) + '<span>' + STAGES[now].name + '</span></div></div>' +
-          '<p>' + (now === 2 ? "늠름하게 다 컸어요. 앞으로도 함께해요!" : "몸도 조금 커지고 다리도 튼튼해졌어요.") + '</p>' +
+          '<p>' + (now === 2 ? "늠름하게 다 컸어요. " + escapeHtml(owner()) + " 덕분이에요! 앞으로도 함께해요" : "몸도 조금 커지고 다리도 튼튼해졌어요. " + escapeHtml(owner()) + " 고마워요!") + '</p>' +
           '<button class="btn" id="growOk" style="width:100%">우와!</button></div>';
         $("modal").hidden = false;
         $("growOk").onclick = function () { $("modal").hidden = true; checkGrowth(); };
@@ -1315,7 +1319,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       bowl.querySelectorAll(".k").forEach(function (k) { k.setAttribute("opacity", "0"); });
       sparkles(L, { x: BX - bw * .5, y: bowlTop - bw * .1, w: bw, h: bw * .4 }, 3);
       animateDog("jump", 1100);
-      say(["냠냠! 정말 맛있었어요", "그릇까지 싹싹 비웠어요!", "배불러요~ 고마워요"][Math.floor(Math.random() * 3)]);
+      say(pick(["냠냠! 정말 맛있었어요", "그릇까지 싹싹 비웠어요!", owner() + ", 잘 먹었어요!", "배불러요~ " + owner() + " 고마워요"]));
       bump("hunger", 32); bump("mood", 5);
       giveHearts(2); renderGauges();
     });
@@ -1344,10 +1348,10 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     if (state.sleeping) {
       if (isNight()) { sfx("snore"); say("지금은 밤이에요. 내일 아침에 만나요!"); return; }
       state.sleeping = false; state.nightSleep = false;
-      renderAll(); flash("happy", 1500); sfx("wake"); say("잘 잤다! 좋은 아침이에요"); save();
+      renderAll(); flash("happy", 1500); sfx("wake"); say("좋은 아침이에요, " + owner() + "!"); save();
     } else {
       state.sleeping = true;
-      renderAll(); sfx("sleep"); say("포근해요… 잘 자요"); save();
+      renderAll(); sfx("sleep"); say("잘 자요, " + owner() + "…"); save();
       // a heart only when the dog was really tired, and at most once every 4 hours (no sleep/wake farming)
       if (state.stats.energy < 40 && Date.now() - (state.lastSleepHeart || 0) > 4 * 3600000) { state.lastSleepHeart = Date.now(); giveHearts(1); }
     }
@@ -1476,7 +1480,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     flash("happy", 1400);
     var nk = needKey();
     if (nk && baseMood() === "droopy") say(NEED[nk].pet, 2800);
-    else say(["헤헤, 좋아요!", "더 쓰다듬어 주세요", "멍! 사랑해요", "꼬리가 저절로 흔들려요"][Math.floor(Math.random() * 4)]);
+    else say(pick(["헤헤, 좋아요!", "더 쓰다듬어 주세요", owner() + " 사랑해요!", "꼬리가 저절로 흔들려요", owner() + " 손이 제일 좋아요"]));
     if (Math.random() < .5) giveHearts(1); else save();
   }
 
@@ -1492,7 +1496,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     if (s.clean < 45) lines.push("몸이 근질근질해요");
     if (s.mood < 45) lines.push("심심해요, 같이 놀아요!");
     if (s.energy < 40) lines.push("하아암… 졸려요");
-    if (!lines.length) lines = ["오늘도 같이 있어서 좋아요", "멍멍!", "저를 쓰다듬어 줄래요?", "킁킁, 무슨 냄새지?"];
+    if (!lines.length) lines = [owner() + ", 오늘도 같이 있어서 좋아요", "멍멍!", owner() + ", 저를 쓰다듬어 줄래요?", "킁킁, 무슨 냄새지?", owner() + " 뭐 해요?"];
     say(lines[Math.floor(Math.random() * lines.length)], 3000);
   }
 
@@ -1501,10 +1505,10 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     if (isNight() && !state.sleeping) {
       centerDog(function () {});
       state.sleeping = true; state.nightSleep = true;
-      renderAll(); sfx("sleep"); say("밤이 깊었어요. 같이 자요"); save();
+      renderAll(); sfx("sleep"); say(owner() + ", 밤이 깊었어요. 같이 자요"); save();
     } else if (!isNight() && state.sleeping && state.nightSleep) {
       state.sleeping = false; state.nightSleep = false;
-      renderAll(); flash("happy", 1800); sfx("wake"); say("좋은 아침이에요!"); save();
+      renderAll(); flash("happy", 1800); sfx("wake"); say("좋은 아침이에요, " + owner() + "!"); save();
     }
   }
 
@@ -1521,13 +1525,19 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   /* ================= setup flow ================= */
   function setupStep(n) {
     applyColor(draft.color);
-    var html = '<div class="steps"><i class="' + (n >= 1 ? "on" : "") + '"></i><i class="' + (n >= 2 ? "on" : "") + '"></i><i class="' + (n >= 3 ? "on" : "") + '"></i></div>';
-    if (n === 1) {
+    var html = '<div class="steps"><i class="on"></i><i class="' + (n >= 1 ? "on" : "") + '"></i><i class="' + (n >= 2 ? "on" : "") + '"></i><i class="' + (n >= 3 ? "on" : "") + '"></i></div>';
+    if (n === 0) {
+      html += '<h1>안녕! 이름이 뭐예요?</h1><p class="sub">강아지가 내 이름을 불러 줄 거예요</p>';
+      html += '<div class="preview">' + dogSVG("maltese", "happy", draft.color, 0, null, null, 0) + '</div>';
+      html += '<p class="owner-say" id="ownerSay">' + (draft.owner ? "멍! " + escapeHtml(draft.owner) + " 주인님!" : "멍! ○○ 주인님!") + '</p>';
+      html += '<div class="own"><label for="ownerName">내 이름 (6글자까지)</label><input id="ownerName" maxlength="6" placeholder="예: 하영" value="' + escapeHtml(draft.owner || "") + '" autocomplete="off"></div>';
+      html += '<div class="nav"><button class="btn" id="next0"' + (draft.owner ? "" : " disabled") + '>다음</button></div>';
+    } else if (n === 1) {
       html += '<h1>어떤 강아지와 함께할까요?</h1><p class="sub">마음에 드는 친구를 골라 주세요</p><div class="breeds">';
       Object.keys(BREEDS).forEach(function (k) {
         html += '<button class="choice" data-breed="' + k + '" aria-pressed="' + (draft.breed === k) + '">' + dogSVG(k, "happy", draft.color, 0, null, null, 0) + '<span class="nm">' + BREEDS[k].name + '</span><span class="ds">' + BREEDS[k].desc + '</span></button>';
       });
-      html += '</div><div class="nav"><button class="btn" id="next1">다음</button></div>';
+      html += '</div><div class="nav"><button class="btn sub-btn" id="back1">이전</button><button class="btn" id="next1">다음</button></div>';
     } else if (n === 2) {
       html += '<h1>이름을 지어 주세요</h1><p class="sub">' + BREEDS[draft.breed].name + ' 친구의 이름이에요</p>';
       html += '<div class="preview">' + dogSVG(draft.breed, "normal", draft.color, 0, null, null, 0) + '</div><div class="names">';
@@ -1545,7 +1555,16 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     $("setupInner").innerHTML = html;
     $("setup").hidden = false; $("setup").scrollTop = 0;
 
-    if (n === 1) {
+    if (n === 0) {
+      var oin = $("ownerName");
+      oin.addEventListener("input", function () {
+        draft.owner = oin.value.trim();
+        $("ownerSay").textContent = "멍! " + (draft.owner || "○○") + " 주인님!";
+        $("next0").disabled = !draft.owner;
+      });
+      $("next0").onclick = function () { if (draft.owner) { sfx("bark"); setupStep(1); } };
+    } else if (n === 1) {
+      $("back1").onclick = function () { setupStep(0); };
       $("setupInner").querySelectorAll("[data-breed]").forEach(function (b) {
         b.addEventListener("click", function () { draft.breed = b.dataset.breed; setupStep(1); });
       });
@@ -1588,14 +1607,14 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 
   function startGame() {
     var now = Date.now();
-    state = { v: 1, breed: draft.breed, name: draft.name, color: draft.color,
+    state = { v: 1, breed: draft.breed, name: draft.name, color: draft.color, owner: draft.owner || "",
       stats: { hunger: 70, clean: 80, mood: 75, energy: 85 },
       hearts: 3, totalHearts: 3, owned: [], wear: {}, stage: 0, sleeping: false, nightSleep: false, last: now, created: now };
     save();
     $("setup").hidden = true;
     $("app").hidden = false;
     renderAll();
-    showModal('<h2>반가워요!</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, state.wear, null, stageNow()) + '</div><p>' + josa(state.name, "가") + ' 새 가족이 되었어요.<br>밥 주고, 씻기고, 같이 놀아 주세요.<br>강아지를 톡 누르면 쓰다듬을 수 있어요.</p><p style="color:var(--ink-soft);font-size:.9rem;margin:0">첫 만남 선물로 하트 3개를 받았어요</p>', "좋아요!");
+    showModal('<h2>반가워요, ' + escapeHtml(owner()) + '!</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, state.wear, null, stageNow()) + '</div><p>' + josa(state.name, "가") + ' 새 가족이 되었어요.<br>밥 주고, 씻기고, 같이 놀아 주세요.<br>강아지를 톡 누르면 쓰다듬을 수 있어요.</p><p style="color:var(--ink-soft);font-size:.9rem;margin:0">첫 만남 선물로 하트 3개를 받았어요</p>', "좋아요!");
     sfx("bark2");
     checkNight();
   }
@@ -1654,7 +1673,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     $("shop").hidden = true;
     renderDog();
     var any = false; for (var k in state.wear) if (state.wear[k]) any = true;
-    if (any && !state.sleeping) { flash("happy", 1800); sfx("bark2"); say(["어때요? 예뻐요?", "새 옷이 마음에 들어요!", "멋지죠? 멍!"][Math.floor(Math.random() * 3)]); }
+    if (any && !state.sleeping) { flash("happy", 1800); sfx("bark2"); say(pick([owner() + ", 어때요? 예뻐요?", "새 옷이 마음에 들어요!", "멋지죠? 멍!"])); }
   }
   function hasFinal(word) { var code = word.charCodeAt(word.length - 1) - 0xAC00; return code >= 0 && code <= 11171 && code % 28 !== 0; }
 
@@ -1923,7 +1942,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       cancelAnimationFrame(raf);
       Sound.setTrack(state.sleeping ? "night" : "day");
       renderAll();
-      if (!state.sleeping) { flash("happy", 1800); say("재밌었어요! 또 놀아요"); }
+      if (!state.sleeping) { flash("happy", 1800); say("재밌었어요, " + owner() + "! 또 놀아요"); }
     }
     function pointer(e) {
       if ($("game").hidden) return;
@@ -1974,7 +1993,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   function backHome() {
     Sound.setTrack(state.sleeping ? "night" : "day");
     renderAll();
-    if (!state.sleeping) { flash("happy", 1800); say("재밌었어요! 또 놀아요"); }
+    if (!state.sleeping) { flash("happy", 1800); say("재밌었어요, " + owner() + "! 또 놀아요"); }
   }
   function boneSVG(fill, size) {
     return '<svg viewBox="0 0 40 24" width="' + (size || 34) + '" aria-hidden="true"><path d="M9 6a5 5 0 1 1 6-1h10a5 5 0 1 1 6 1 5 5 0 1 1 0 12 5 5 0 1 1-6 1H15a5 5 0 1 1-6-1 5 5 0 1 1 0-12z" fill="' + fill + '" stroke="#6B4E3D" stroke-width="2.2" stroke-linejoin="round"/></svg>';
@@ -2528,7 +2547,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     var today = d.toDateString();
     if (hol && state.lastGreet !== today && !state.sleeping) {
       state.lastGreet = today; save();
-      setTimeout(function () { if (!busy && $("modal").hidden) { say(HOLIDAY[hol].hello, 3600); sfx("bark2"); } }, 2200);
+      setTimeout(function () { if (!busy && $("modal").hidden) { say(owner() + ", " + HOLIDAY[hol].hello, 3800); sfx("bark2"); } }, 2200);
     }
   }
 
@@ -2558,10 +2577,26 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     return g + corner;
   }
 
+  function askOwner() {
+    state.askedOwner = true; save();
+    $("modal").innerHTML = '<div class="card"><h2>' + josa(state.name, "가") + ' 물어봐요</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, state.wear, null, stageNow()) + '</div>' +
+      '<p>주인님 이름이 뭐예요? 이름을 알려 주면 불러 드릴게요!</p><div class="own" style="width:100%"><label for="askOwnerIn">내 이름 (6글자까지)</label><input id="askOwnerIn" maxlength="6" placeholder="예: 하영" autocomplete="off"></div>' +
+      '<button class="btn" id="askOwnerOk" style="width:100%" disabled>알려 주기</button><button class="ghost" id="askOwnerNo">나중에 설정에서 할래요</button></div>';
+    $("modal").hidden = false;
+    var i = $("askOwnerIn");
+    i.addEventListener("input", function () { $("askOwnerOk").disabled = !i.value.trim(); });
+    $("askOwnerOk").onclick = function () {
+      state.owner = i.value.trim(); save(); $("modal").hidden = true;
+      flash("happy", 2000); sfx("bark2"); say("반가워요, " + owner() + "!", 3200);
+    };
+    $("askOwnerNo").onclick = function () { $("modal").hidden = true; };
+  }
+
   /* ================= settings ================= */
   function openSettings(confirmReset) {
     var html = '<h1>설정</h1>';
-    html += '<div class="card"><h2>이름 바꾸기</h2><div class="names">';
+    html += '<div class="card"><h2>내 이름</h2><div class="own"><label for="setOwner">' + josa(state.name, "가") + ' 부르는 이름: <b id="ownerPreview">' + escapeHtml(owner()) + '</b></label><input id="setOwner" maxlength="6" placeholder="예: 하영" value="' + escapeHtml(state.owner || "") + '" autocomplete="off"></div></div>';
+    html += '<div class="card"><h2>강아지 이름 바꾸기</h2><div class="names">';
     var pool = shuffle(NAMES.slice()).slice(0, 5);
     pool.forEach(function (nm) { html += '<button class="chip" data-name="' + nm + '" aria-pressed="' + (state.name === nm) + '">' + nm + '</button>'; });
     html += '</div><div class="own"><label for="setName">직접 짓기</label><input id="setName" maxlength="6" value="' + escapeHtml(state.name) + '" autocomplete="off"></div></div>';
@@ -2580,6 +2615,8 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     $("settingsInner").querySelectorAll("[data-name]").forEach(function (b) {
       b.addEventListener("click", function () { state.name = b.dataset.name; save(); renderTop(); openSettings(false); });
     });
+    var oin = $("setOwner");
+    oin.addEventListener("input", function () { state.owner = oin.value.trim(); save(); $("ownerPreview").textContent = owner(); });
     var inp = $("setName");
     inp.addEventListener("input", function () {
       var v = inp.value.trim(); if (!v) return;
@@ -2596,7 +2633,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       $("doReset").onclick = function () {
         try { localStorage.removeItem(KEY); } catch (e) {}
         state = null; draft = { breed: "maltese", name: "", color: "pink" };
-        $("settings").hidden = true; $("app").hidden = true; setupStep(1);
+        $("settings").hidden = true; $("app").hidden = true; setupStep(0);
       };
     } else $("askReset").onclick = function () { openSettings(true); };
     $("closeSettings").onclick = function () { $("settings").hidden = true; };
@@ -2874,12 +2911,14 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     renderAll();
     if (away > 3 * 3600000) {
       state.hearts += 3; state.totalHearts += 3; save(); renderTop();
-      showModal('<h2>보고 싶었어요!</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, state.wear, null, stageNow()) + '</div><p>' + josa(state.name, "가") + ' 꼬리를 흔들며 기다리고 있었어요.</p>' + (needKey() ? '<p class="need-hint">' + NEED[needKey()].hint + '</p>' : "") + '<p style="color:var(--ink-soft);font-size:.9rem;margin:0">다시 와 줘서 하트 3개를 받았어요</p>', "나도 보고 싶었어!");
+      showModal('<h2>' + escapeHtml(owner()) + ', 보고 싶었어요!</h2><div class="preview">' + dogSVG(state.breed, "happy", state.color, 0, state.wear, null, stageNow()) + '</div><p>' + josa(state.name, "가") + ' 꼬리를 흔들며 기다리고 있었어요.</p>' + (needKey() ? '<p class="need-hint">' + NEED[needKey()].hint + '</p>' : "") + '<p style="color:var(--ink-soft);font-size:.9rem;margin:0">다시 와 줘서 하트 3개를 받았어요</p>', "나도 보고 싶었어!");
     }
     checkNight();
     checkGrowth();
+    // saves from before the owner name existed: ask once
+    if (!state.owner && !state.askedOwner) setTimeout(function () { whenModalFree(askOwner); }, 1500);
   } else {
-    setupStep(1);
+    setupStep(0);
   }
 })();
 </script>
