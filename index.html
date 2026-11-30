@@ -137,12 +137,18 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 .room.sleeping .rug { display: none; }
 
 .dog-wrap {
-  position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%);
+  position: absolute; left: calc(50% + var(--dx, 0px)); bottom: 7%; transform: translateX(-50%);
   width: var(--dw); aspect-ratio: 1; z-index: 2;
+  transition: left var(--walkT, 0s) linear;
   cursor: pointer;
 }
 .dog-wrap svg { width: 100%; height: 100%; overflow: visible; display: block; }
 .dog { transform-origin: 50% 95%; animation: breathe 3s ease-in-out infinite; }
+.dog.walk { animation: walkBob .3s ease-in-out infinite alternate; }
+.dog.walk.slowwalk { animation-duration: .55s; }
+@keyframes walkBob { from { transform: translateY(0) rotate(calc(var(--dir, 1) * -2deg)) scale(1.02, .98); } to { transform: translateY(-4%) rotate(calc(var(--dir, 1) * 4deg)) scale(.98, 1.02); } }
+.dog.sniff .head-g { animation: sniff .22s ease-in-out 6 alternate; transform-box: view-box; transform-origin: 100px 138px; }
+@keyframes sniff { from { transform: translateY(6px) rotate(-4deg); } to { transform: translateY(12px) rotate(4deg); } }
 .dog .tail { transform-box: view-box; transform-origin: 140px 158px; }
 .dog.wag .tail { animation: wag .28s ease-in-out infinite alternate; }
 .dog.jump { animation: jump .55s ease-out 2; }
@@ -172,7 +178,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 .room { transition: filter .8s; }
 .room.gloomy { filter: saturate(.6) brightness(.97); }
 .need {
-  position: absolute; z-index: 4; left: calc(50% + var(--dw) * .22); bottom: calc(7% + var(--dw) * .74);
+  position: absolute; z-index: 4; left: calc(50% + var(--dw) * .22 + var(--dx, 0px)); transition: left var(--walkT, 0s) linear; bottom: calc(7% + var(--dw) * .74);
   width: 54px; height: 54px; border-radius: 50%; border: 0; padding: 0;
   background: var(--paper); box-shadow: 0 3px 0 rgba(0,0,0,.1);
   display: grid; place-items: center; animation: needBob 1.4s ease-in-out infinite;
@@ -189,13 +195,13 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 .need-hint { margin: 0; font-family: var(--font-display); color: var(--fav-deep); }
 
 .bubble {
-  position: absolute; left: 50%; bottom: calc(7% + var(--dw) * .92 + 4px);
+  position: absolute; left: calc(50% + var(--dx, 0px) * .6); bottom: calc(7% + var(--dw) * .92 + 4px);
   transform: translateX(-50%) scale(.8); opacity: 0;
   background: var(--paper); border-radius: 18px; padding: 8px 14px;
   font-family: var(--font-display); font-size: 1.05rem; white-space: nowrap; max-width: 92%;
   overflow: hidden; text-overflow: ellipsis;
   box-shadow: 0 3px 0 rgba(0,0,0,.08); z-index: 4; pointer-events: none;
-  transition: opacity .2s, transform .2s;
+  transition: opacity .2s, transform .2s, left var(--walkT, 0s) linear;
 }
 .bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: var(--paper); }
 .bubble.show { opacity: 1; transform: translateX(-50%) scale(1); }
@@ -901,7 +907,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   function renderDog() {
     var cls = "";
     var old = $("dogWrap").querySelector(".dog");
-    if (old) ["jump", "chomp", "shake", "eat"].forEach(function (k) { if (old.classList.contains(k)) cls += " " + k; });
+    if (old) ["jump", "chomp", "shake", "eat", "walk", "slowwalk", "sniff"].forEach(function (k) { if (old.classList.contains(k)) cls += " " + k; });
     var flies = !state.sleeping && state.stats.clean < 30;
     $("dogWrap").innerHTML = dogSVG(state.breed, mood(), state.color, dirtLevel(), state.wear, null, stageNow()) +
       (flies ? '<span class="fly"></span><span class="fly f2"></span>' : "");
@@ -1059,13 +1065,60 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 
   /* ================= care actions ================= */
   function act(kind) {
-    if (busy || bathing) return;
+    if (busy || bathing || walkHome) return;
     advance(Date.now());
     if (state.sleeping && kind !== "sleep") { sfx("snore"); say("쿨쿨… 지금은 자는 중이에요"); return; }
-    if (kind === "feed") feed();
-    else if (kind === "bath") startBath();
-    else if (kind === "play") showPlayMenu();
-    else if (kind === "sleep") toggleSleep();
+    if (kind === "play") { showPlayMenu(); return; }
+    centerDog(function () {
+      if (kind === "feed") feed();
+      else if (kind === "bath") startBath();
+      else if (kind === "sleep") toggleSleep();
+    });
+  }
+
+  /* ---- wandering: the dog trots left and right on its own now and then ---- */
+  var dogDX = 0, nextWander = Date.now() + 4000, walkTimer = 0, walkHome = false;
+  function setDX(dx, secs) {
+    var room = $("room");
+    room.style.setProperty("--walkT", secs.toFixed(2) + "s");
+    room.style.setProperty("--dx", dx.toFixed(1) + "px");
+    $("dogWrap").style.setProperty("--dir", dx > dogDX ? 1 : -1);
+    dogDX = dx;
+  }
+  function walkClass(on, slow) {
+    var d = $("dogWrap").querySelector(".dog"); if (!d) return;
+    d.classList.toggle("walk", on); d.classList.toggle("slowwalk", !!(on && slow));
+  }
+  function centerDog(cb) { // walk back to the middle before care actions and sleeping
+    clearTimeout(walkTimer);
+    if (Math.abs(dogDX) < 2) { walkClass(false); setDX(0, 0); cb(); return; }
+    walkHome = true;
+    var secs = Math.min(.7, Math.abs(dogDX) / 220);
+    walkClass(true); setDX(0, secs);
+    walkTimer = setTimeout(function () { walkClass(false); walkHome = false; cb(); }, secs * 1000 + 40);
+  }
+  function wanderTick() {
+    if (!state || document.hidden || busy || bathing || walkHome || state.sleeping) return;
+    if (!$("modal").hidden || !$("shop").hidden || !$("settings").hidden) return;
+    var now = Date.now();
+    if (now < nextWander) return;
+    var droopy = baseMood() === "droopy";
+    var W = $("room").clientWidth, range = W * (droopy ? .07 : .22);
+    var to = dogDX;
+    for (var k = 0; k < 6 && Math.abs(to - dogDX) < range * .45; k++) to = (Math.random() * 2 - 1) * range;
+    var speed = droopy ? 26 : 75, secs = Math.abs(to - dogDX) / speed;
+    walkClass(true, droopy); setDX(to, secs);
+    if (!droopy && Math.random() < .25) sfx("pop");
+    clearTimeout(walkTimer);
+    walkTimer = setTimeout(function () {
+      walkClass(false);
+      if (!droopy && !busy && !bathing) {
+        var r = Math.random();
+        if (r < .25) animateDog("jump", 1100);
+        else if (r < .45) { animateDog("sniff", 1400); say("킁킁… 무슨 냄새지?", 1800); }
+      }
+    }, secs * 1000);
+    nextWander = now + secs * 1000 + (droopy ? 9000 : 3500) + Math.random() * 6000;
   }
   /* ---- shared helpers for care animations ---- */
   var RM = false;
@@ -1364,6 +1417,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   /* night: fall asleep automatically, wake up in the morning */
   function checkNight() {
     if (isNight() && !state.sleeping) {
+      centerDog(function () {});
       state.sleeping = true; state.nightSleep = true;
       renderAll(); sfx("sleep"); say("밤이 깊었어요. 같이 자요"); save();
     } else if (!isNight() && state.sleeping && state.nightSleep) {
@@ -2723,6 +2777,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   setInterval(function () { if (state) { checkNight(); idleTalk(); } }, 4000);
   setInterval(function () { if (state) checkGrowth(); }, 60000);
   setInterval(function () { if (state && !document.hidden) renderScene(); }, 30000);
+  setInterval(wanderTick, 700);
 
   if (state) {
     state.owned = state.owned || []; state.wear = state.wear || {};
