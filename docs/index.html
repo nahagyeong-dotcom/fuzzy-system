@@ -549,6 +549,26 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 .dig-grid.big { gap: 4px; padding: 8px; } .dig-grid.big .tile { border-radius: 8px; } .dig-grid.big .sniff { font-size: .62rem; }
 .gold-slot { opacity: .7; } .gold-slot.on { opacity: 1; filter: drop-shadow(0 0 5px rgba(255,200,40,.9)); }
 .shield-on { font-size: 1rem; }
+/* rhythm */
+.mg-rhythm { padding: 8px; gap: 8px; }
+.rh-wrap { position: relative; flex: 1; width: 100%; min-height: 0; border-radius: 16px; overflow: hidden; background: linear-gradient(#FFF6FA, var(--fav-soft)); }
+.rh-cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.rh-dog { position: absolute; right: 6px; top: 6px; width: 64px; aspect-ratio: 1; pointer-events: none; }
+.rh-dog svg { width: 100%; height: 100%; overflow: visible; }
+.rh-btns { display: flex; gap: 8px; width: 100%; }
+.rh-btn { flex: 1; height: 64px; border: 0; border-radius: 18px; background: var(--c); box-shadow: 0 5px 0 rgba(0,0,0,.18); display: grid; place-items: center; touch-action: none; }
+.rh-btn svg { width: 34px; }
+.rh-btn.hit { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,.18); filter: brightness(1.1); }
+/* maze */
+.mg-maze { padding: 8px; gap: 6px; }
+.mz-msg { font-family: var(--font-display); font-size: 1.05rem; min-height: 1.4em; text-align: center; }
+.mz-cv { flex: 1; width: 100%; min-height: 0; touch-action: none; }
+.mz-pad { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+.mz-mid { display: flex; flex-direction: column; gap: 6px; }
+.mz-b { width: 60px; height: 44px; border: 0; border-radius: 14px; background: var(--fav); box-shadow: 0 4px 0 var(--fav-deep); font-size: 1.2rem; color: #fff; touch-action: none; }
+.mz-b:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--fav-deep); }
+.mz-bark { margin-left: 10px; width: 70px; height: 70px; border: 0; border-radius: 50%; background: #FFD34D; box-shadow: 0 4px 0 #D9A21C; font-family: var(--font-display); font-size: 1.4rem; touch-action: none; }
+.mz-bark.cool { filter: grayscale(.8); opacity: .55; }
 #gLives { display: flex; align-items: center; gap: 2px; } #gLives .life { width: 22px; height: 22px; } .miss-n { font-family: var(--font-display); font-weight: 400; font-size: 1.2rem; font-variant-numeric: tabular-nums; } .miss-n.low { color: #E8465A; }
 .modal { position: fixed; inset: 0; z-index: 30; background: rgba(74,59,79,.45); display: grid; place-items: center; padding: 20px; }
 .modal .card { max-width: 360px; width: 100%; text-align: center; align-items: center; animation: popIn .3s ease-out; }
@@ -1853,6 +1873,30 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   // Each stage lists its difficulty settings, what is new in it, the goal shown to the child,
   // and what earns stars. A stage opens when the one before it has at least one star.
   var STAGE_INFO = {
+    rhythm: { name: "멍멍 리듬", stages: [
+      { song: "night", bpm: 84,  lanes: 3, loops: 2, onBeat: true,  minGap: 1,  scroll: 1,    stars: [55, 72, 88], note: "자장가로 천천히 연습" },
+      { song: "day",   bpm: 92,  lanes: 3, loops: 2, onBeat: true,  minGap: 1,  scroll: 1,    stars: [58, 74, 88] },
+      { song: "day",   bpm: 100, lanes: 3, loops: 2, onBeat: false, minGap: .5, scroll: 1,    stars: [60, 76, 90], isNew: "반 박자 간식도 나와요" },
+      { song: "dance", bpm: 100, lanes: 3, loops: 2, onBeat: false, minGap: .5, scroll: 1,    stars: [60, 76, 90], isNew: "새 노래: 신나는 멍멍" },
+      { song: "dance", bpm: 104, lanes: 4, loops: 2, onBeat: false, minGap: .5, scroll: 1.05, stars: [60, 78, 90], isNew: "4줄!" },
+      { song: "game",  bpm: 116, lanes: 4, loops: 2, onBeat: false, minGap: .5, scroll: 1.1,  stars: [62, 78, 91] },
+      { song: "dance", bpm: 110, lanes: 4, loops: 2, onBeat: false, minGap: .5, scroll: 1.1,  doubles: true, stars: [62, 80, 92], isNew: "동시에 두 개: 두 줄을 같이 눌러요" },
+      { song: "day",   bpm: 126, lanes: 4, loops: 2, onBeat: false, minGap: .5, scroll: 1.15, doubles: true, stars: [64, 80, 92] },
+      { song: "dance", bpm: 120, lanes: 4, loops: 2, onBeat: false, minGap: .5, scroll: 1.35, doubles: true, stars: [64, 82, 93], isNew: "간식이 더 빨리 떨어져요" },
+      { song: "game",  bpm: 140, lanes: 4, loops: 2, onBeat: false, minGap: .5, scroll: 1.4,  doubles: true, stars: [65, 82, 94], note: "리듬 왕 최종 시험" }
+    ] },
+    maze: { name: "미로 탈출", stages: [
+      { w: 6,  h: 7,  bones: 3, cats: 0, catSpeed: 2,   speed: 4.2, smart: 0,   t2: 40,  t3: 25, note: "기본 연습 · 길 찾기" },
+      { w: 7,  h: 8,  bones: 4, cats: 1, catSpeed: 2.2, speed: 4.2, smart: .4,  t2: 60,  t3: 40, isNew: "고양이: 잡히면 목숨 -1" },
+      { w: 7,  h: 9,  bones: 4, cats: 1, catSpeed: 2.5, speed: 4.2, smart: .5,  bark: true, t2: 65, t3: 45, isNew: "멍! 버튼: 주변 고양이를 3초 멈춰요" },
+      { w: 8,  h: 10, bones: 5, cats: 2, catSpeed: 2.6, speed: 4.3, smart: .5,  bark: true, t2: 85, t3: 60 },
+      { w: 8,  h: 10, bones: 5, cats: 2, catSpeed: 2.7, speed: 4.3, smart: .55, bark: true, key: true, t2: 95, t3: 65, isNew: "열쇠: 찾아야 울타리 문이 열려요" },
+      { w: 9,  h: 11, bones: 6, cats: 2, catSpeed: 3.0, speed: 4.4, smart: .6,  bark: true, key: true, t2: 110, t3: 80 },
+      { w: 9,  h: 11, bones: 6, cats: 3, catSpeed: 3.0, speed: 4.4, smart: .6,  bark: true, bush: true, t2: 115, t3: 85, isNew: "풀숲: 숨으면 고양이가 못 찾아요" },
+      { w: 9,  h: 12, bones: 6, cats: 2, catSpeed: 3.0, speed: 4.4, smart: .65, bark: true, fog: true, t2: 120, t3: 90, isNew: "안개: 강아지 주변만 보여요" },
+      { w: 10, h: 12, bones: 7, cats: 3, catSpeed: 3.2, speed: 4.5, smart: .7,  bark: true, key: true, fog: true, t2: 140, t3: 100 },
+      { w: 10, h: 13, bones: 8, cats: 3, catSpeed: 3.5, speed: 4.6, smart: .75, bark: true, key: true, bush: true, fog: true, t2: 160, t3: 115, note: "탈출 대장 최종 시험" }
+    ] },
     dig: { name: "킁킁 보물찾기", stages: [
       { n: 5, bones: 3, digs: 12, rocks: 0, mud: 0, mole: 0, radar: 0, gold: 0, note: "기본 연습" },
       { n: 5, bones: 3, digs: 11, rocks: 2, mud: 0, mole: 0, radar: 0, gold: 0, isNew: "돌: 단단해서 팔 수 없어요" },
@@ -1958,6 +2002,8 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       if (g === "trick") return "재주 " + st.goal + "개까지 · 실수 3번이면 실패";
       if (g === "cups") return st.rounds + "번 맞히기 · 컵 " + st.n + "개 · 실수 3번이면 실패";
       if (g === "cards") return st.pairs + "쌍 · " + st.time + "초";
+      if (g === "rhythm") return st.lanes + "줄 · 빠르기 " + st.bpm + " · 정확도 ★" + st.stars[0] + "% / ★★★" + st.stars[2] + "%";
+      if (g === "maze") return st.w + "×" + st.h + " 미로 · 뼈다귀 " + st.bones + "개 · 고양이 " + st.cats + "마리 · ★★★ " + st.t3 + "초";
       return "";
     }
     // stage picker: grid of stages with stars, details of the chosen one, start button
@@ -2018,6 +2064,8 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       tile("pmTrick", '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="28" width="16" height="14" rx="4" fill="#FF8FB1" stroke="#6B4E3D" stroke-width="2.2"/><rect x="26" y="28" width="16" height="14" rx="4" fill="#8FD0FF" stroke="#6B4E3D" stroke-width="2.2"/><path d="M16 6 L30 6 L28 22 L18 22 Z" fill="#2E2A3A" stroke="#6B4E3D" stroke-width="2.2"/><rect x="12" y="20" width="22" height="4" rx="2" fill="#2E2A3A"/></svg>', "재주 따라 하기", "순서 기억하기", "trick") +
       tile("pmCups", '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 40 L8 14 Q14 11 20 14 L24 40 Z" fill="#FFB3C7" stroke="#6B4E3D" stroke-width="2.2"/><path d="M24 40 L28 14 Q34 11 40 14 L44 40 Z" fill="#FFB3C7" stroke="#6B4E3D" stroke-width="2.2"/></svg>', "컵 숨바꼭질", "간식 든 컵 찾기", "cups") +
       tile("pmCards", '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="17" height="24" rx="4" fill="#fff" stroke="#6B4E3D" stroke-width="2.2" transform="rotate(-10 13 21)"/><rect x="24" y="12" width="17" height="24" rx="4" fill="#C2A9FF" stroke="#6B4E3D" stroke-width="2.2" transform="rotate(8 32 24)"/><path d="' + heartPath(13, 22, 4) + '" fill="#FF6B8E"/></svg>', "짝꿍 카드", "같은 그림 찾기", "cards") +
+      tile("pmRhythm", '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="6" width="12" height="36" rx="3" fill="#FFD3E1"/><rect x="18" y="6" width="12" height="36" rx="3" fill="#FFF3C4"/><rect x="32" y="6" width="12" height="36" rx="3" fill="#D6F5EA"/><path d="M4 36h40" stroke="#6B4E3D" stroke-width="2.5"/><circle cx="24" cy="18" r="4" fill="#FFD34D" stroke="#6B4E3D" stroke-width="1.8"/><path d="M34 12 v10 a3 3 0 1 1 -2 -2.6 V10 l6 -2 v3z" fill="#6B4E3D"/></svg>', "멍멍 리듬", "박자 맞춰 톡톡", "rhythm") +
+      tile("pmMaze", '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="5" fill="#9BE08A" stroke="#5A8A3C" stroke-width="3"/><path d="M14 4 v16 h12 M4 30 h14 v8 M26 44 v-14 h10 M34 4 v14 h-8" stroke="#5A8A3C" stroke-width="3" fill="none"/><path d="M36 34 l4 -4 4 4 v6 h-8z" fill="#E8465A"/></svg>', "미로 탈출", "고양이 피해 집으로", "maze") +
       tile("pmToss", '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 34q16-30 32-6" stroke="#6B4E3D" stroke-width="2.4" stroke-dasharray="4 4" fill="none"/><circle cx="40" cy="30" r="7" fill="#D9F26B" stroke="#6B4E3D" stroke-width="2.4"/></svg>', "공 던져 주기", "금방 끝나요", null) +
       '</div><button class="ghost" id="pmCancel">나중에 할래요</button></div>';
     $("modal").hidden = false;
@@ -2030,6 +2078,8 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     $("pmCups").onclick = go("cups", function (i) { Mini.open(CupGame, i); });
     $("pmCards").onclick = go("cards", function (i) { Mini.open(CardGame, i); });
     $("pmToss").onclick = function () { $("modal").hidden = true; play(); };
+    $("pmRhythm").onclick = go("rhythm", function (i) { Mini.open(RhythmGame, i); });
+    $("pmMaze").onclick = go("maze", function (i) { Mini.open(MazeGame, i); });
     $("pmCancel").onclick = function () { $("modal").hidden = true; };
   }
 
@@ -3055,15 +3105,17 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
         '<p class="g-best">' + g.starText(P) + '</p>' +
         '<button class="btn" id="mStart" style="width:100%">시작!</button>', function () { $("mStart").onclick = begin; });
     }
-    function begin() { card(""); token++; clearTimers(); api.score(0); api.info(""); playing = true; cur.start(api, STAGE_INFO[cur.id].stages[si]); }
+    function begin() { card(""); token++; clearTimers(); if (cur.stop) cur.stop(); api.score(0); api.info(""); playing = true; cur.start(api, STAGE_INFO[cur.id].stages[si]); }
     function result(stars, score, lines) {
       if (!playing) return;
       playing = false; token++; clearTimers();
+      if (cur.stop) cur.stop();
       Stages.result({ g: cur.id, i: si, stars: stars, score: score, lines: lines, card: card, mood: cur.mood, energy: cur.energy, hunger: cur.hunger,
         again: begin, next: function (k) { open(cur, k); }, pick: function () { close(true); }, exit: function () { close(); } });
     }
     function close(toPicker) {
       token++; clearTimers(); playing = false;
+      if (cur && cur.stop) cur.stop();
       $("mini").hidden = true; card("");
       var g = cur;
       if (toPicker) Stages.picker(g.id, function (k) { open(g, k); }); else backHome();
@@ -3421,6 +3473,326 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     }
   };
 
+  /* ---- 멍멍 리듬: tap the lane when a treat reaches the line, in time with the song ---- */
+  var RhythmGame = {
+    id: "rhythm", calm: false, energy: 5, mood: 25, hunger: 3,
+    intro: function (P) { return '<p>노래에 맞춰 간식이 ' + P.lanes + '줄로 내려와요.<br>간식이 <b>선에 닿을 때</b> 그 줄을 톡!<br>' + (P.doubles ? '<b>두 개가 동시에</b> 오면 두 줄을 같이 눌러요.' : '띡띡띡띵 소리 다음에 시작해요.') + '</p>'; },
+    starText: function (P) { return "정확도 ★" + P.stars[0] + "% · ★★" + P.stars[1] + "% · ★★★" + P.stars[2] + "%"; },
+    stop: function () { Sound.songStop(); if (this._alive) this._alive.on = false; },
+    start: function (api, P) {
+      var self = this, alive = { on: true }; self._alive = alive;
+      var LANES = ["#FF8FB1", "#FFD34D", "#7FE0BF", "#8FD0FF"].slice(0, P.lanes);
+      var chart = Sound.songChart(P.song), spb = 60 / P.bpm, notes = [], last = -9;
+      var lo = 127, hi = 0;
+      chart.notes.forEach(function (n) { lo = Math.min(lo, n.m); hi = Math.max(hi, n.m); });
+      for (var r = 0; r < P.loops; r++) chart.notes.forEach(function (n, k) {
+        if (P.onBeat && n.t % 1 !== 0) return;
+        var tb = r * chart.beats + n.t;
+        if (tb - last < P.minGap) return;
+        last = tb;
+        var lane = Math.min(P.lanes - 1, Math.floor((n.m - lo) / (hi - lo + 1) * P.lanes));
+        notes.push({ t: tb * spb, lane: lane, done: false });
+        if (P.doubles && n.t % 4 === 0) notes.push({ t: tb * spb, lane: (lane + 1 + (k % (P.lanes - 1))) % P.lanes, done: false });
+      });
+      var total = notes.length, perfect = 0, good = 0, miss = 0, combo = 0, maxCombo = 0, score = 0, judge = null;
+      var st = api.stage();
+      st.innerHTML = '<div class="rh-wrap"><canvas class="rh-cv" id="rhCv"></canvas>' + dogFace("happy", "rh-dog") + '</div><div class="rh-btns">' +
+        LANES.map(function (c, i) { return '<button class="rh-btn" data-l="' + i + '" style="--c:' + c + '" aria-label="' + (i + 1) + '번 줄"><svg viewBox="0 0 40 36"><ellipse cx="20" cy="24" rx="10" ry="8" fill="#fff"/><circle cx="9" cy="13" r="4.5" fill="#fff"/><circle cx="17" cy="8" r="4.5" fill="#fff"/><circle cx="25" cy="8" r="4.5" fill="#fff"/><circle cx="32" cy="13" r="4.5" fill="#fff"/></svg></button>'; }).join("") + '</div>';
+      var cv = st.querySelector("#rhCv"), cx = cv.getContext("2d"), dogEl = st.querySelector(".rh-dog"), W, H, dpr;
+      function size() { var rr = cv.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1); W = rr.width; H = rr.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+      size();
+      var t0 = Sound.songStart(P.song, P.bpm, P.loops);
+      if (t0 === null) t0 = Sound.clock() + Math.max(1.4, 4 * spb + .3);
+      var lead = 1.7 / P.scroll, hitY = function () { return H * .86; }, PERF = .085, GOOD = .16;
+      function now() { return Sound.clock() - t0; }
+      function info() { api.info("콤보 " + combo); }
+      function setJudge(text, color) { judge = { text: text, color: color, at: performance.now() }; }
+      function press(l) {
+        var b = st.querySelector('.rh-btn[data-l="' + l + '"]'); if (b) { b.classList.add("hit"); setTimeout(function () { b.classList.remove("hit"); }, 90); }
+        var tn = now(), best = null;
+        notes.forEach(function (n) { if (!n.done && n.lane === l && Math.abs(n.t - tn) <= GOOD && (!best || Math.abs(n.t - tn) < Math.abs(best.t - tn))) best = n; });
+        if (!best) return;
+        best.done = true; var d = Math.abs(best.t - tn);
+        combo++; maxCombo = Math.max(maxCombo, combo);
+        if (d <= PERF) { perfect++; score += Math.round(100 * (1 + Math.min(combo, 50) / 50)); setJudge("완벽해요!", "#E0628C"); best.hit = "p"; }
+        else { good++; score += Math.round(50 * (1 + Math.min(combo, 50) / 50)); setJudge("좋아요", "#4D9BD8"); best.hit = "g"; }
+        best.hitAt = performance.now();
+        api.score(score); info();
+      }
+      st.querySelectorAll(".rh-btn").forEach(function (b) { b.addEventListener("pointerdown", function (e) { e.preventDefault(); press(+b.dataset.l); }); });
+      cv.addEventListener("pointerdown", function (e) { var rr = cv.getBoundingClientRect(); press(Math.min(P.lanes - 1, Math.floor((e.clientX - rr.left) / rr.width * P.lanes))); });
+      var keyMap = { d: 0, f: 1, j: 2, k: 3, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3 };
+      function onKey(e) { if (!alive.on) { document.removeEventListener("keydown", onKey); return; } if (keyMap[e.key] !== undefined && keyMap[e.key] < P.lanes) { e.preventDefault(); press(keyMap[e.key]); } }
+      document.addEventListener("keydown", onKey);
+      var endAt = notes.length ? notes[notes.length - 1].t + 1.6 : 3, finished = false;
+      function frame() {
+        if (!alive.on) return;
+        if (Mini.carding()) { requestAnimationFrame(frame); return; }
+        var tn = now(), lw = W / P.lanes, hy = hitY();
+        notes.forEach(function (n) { if (!n.done && tn - n.t > GOOD) { n.done = true; n.hit = "m"; miss++; combo = 0; setJudge("놓쳤어요", "#7A6A80"); info(); } });
+        cx.clearRect(0, 0, W, H);
+        LANES.forEach(function (c, i) {
+          cx.fillStyle = i % 2 ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.35)"; cx.fillRect(i * lw, 0, lw, H);
+          cx.fillStyle = c; cx.globalAlpha = .25; cx.fillRect(i * lw + 2, hy - 18, lw - 4, 36); cx.globalAlpha = 1;
+        });
+        cx.strokeStyle = "#6B4E3D"; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(0, hy); cx.lineTo(W, hy); cx.stroke();
+        // beat lines
+        var beatNow = tn / spb;
+        for (var b = Math.ceil(beatNow); b < beatNow + lead / spb + 1; b++) { var by = hy - (b * spb - tn) / lead * hy; cx.strokeStyle = b % 4 === 0 ? "rgba(107,78,61,.18)" : "rgba(107,78,61,.07)"; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(0, by); cx.lineTo(W, by); cx.stroke(); }
+        notes.forEach(function (n) {
+          var dt = n.t - tn;
+          if (n.done) {
+            if (n.hit === "p" || n.hit === "g") { var age = (performance.now() - n.hitAt) / 300; if (age < 1) { cx.globalAlpha = 1 - age; cx.strokeStyle = LANES[n.lane]; cx.lineWidth = 4; cx.beginPath(); cx.arc((n.lane + .5) * lw, hy, 16 + age * 26, 0, 7); cx.stroke(); cx.globalAlpha = 1; } }
+            return;
+          }
+          if (dt > lead) return;
+          var y = hy - dt / lead * hy, x = (n.lane + .5) * lw, sz = Math.min(lw * .62, 54);
+          cx.save(); cx.translate(x, y);
+          cx.fillStyle = LANES[n.lane]; cx.strokeStyle = "#6B4E3D"; cx.lineWidth = 2.5;
+          var w = sz, rr2 = sz * .2;
+          cx.beginPath(); [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (q) { cx.moveTo(q[0] * w / 2 + rr2, q[1] * rr2 * .8); cx.arc(q[0] * w / 2, q[1] * rr2 * .8, rr2, 0, 7); });
+          cx.fill(); cx.stroke(); cx.fillRect(-w / 2, -rr2 * .7, w, rr2 * 1.4);
+          cx.beginPath(); cx.moveTo(-w / 2 + rr2 * .6, -rr2 * .7); cx.lineTo(w / 2 - rr2 * .6, -rr2 * .7); cx.moveTo(-w / 2 + rr2 * .6, rr2 * .7); cx.lineTo(w / 2 - rr2 * .6, rr2 * .7); cx.stroke();
+          cx.restore();
+        });
+        if (judge && performance.now() - judge.at < 600) {
+          var a2 = 1 - (performance.now() - judge.at) / 600;
+          cx.globalAlpha = a2; cx.font = '28px "Jua", sans-serif'; cx.textAlign = "center"; cx.lineWidth = 6; cx.strokeStyle = "#fff";
+          cx.strokeText(judge.text, W / 2, H * .42); cx.fillStyle = judge.color; cx.fillText(judge.text, W / 2, H * .42); cx.globalAlpha = 1;
+        }
+        if (combo >= 5) { cx.font = '20px "Jua", sans-serif'; cx.textAlign = "center"; cx.fillStyle = "rgba(107,78,61,.6)"; cx.fillText(combo + " 콤보", W / 2, H * .52); }
+        if (tn < 0) { cx.font = '40px "Jua", sans-serif'; cx.textAlign = "center"; cx.fillStyle = "#E0628C"; cx.fillText(Math.ceil(-tn / spb) > 0 ? Math.min(4, Math.ceil(-tn / spb)) : "", W / 2, H * .3); }
+        // dog bounces on the beat
+        var ph = ((beatNow % 1) + 1) % 1; dogEl.style.transform = "translateY(" + (-Math.max(0, Math.sin(ph * Math.PI)) * 10) + "px) rotate(" + (Math.floor(beatNow) % 2 ? 4 : -4) + "deg)";
+        if (tn > endAt && !finished) {
+          finished = true; alive.on = false; Sound.songStop();
+          var acc = total ? Math.round((perfect + good * .6) / total * 100) : 0;
+          var s2 = acc >= P.stars[2] ? 3 : acc >= P.stars[1] ? 2 : acc >= P.stars[0] ? 1 : 0;
+          api.result(s2, score, '<p>정확도 ' + acc + '% · 완벽 ' + perfect + ' · 좋아요 ' + good + ' · 놓침 ' + miss + '<br>최고 콤보 ' + maxCombo + '</p>');
+          return;
+        }
+        requestAnimationFrame(frame);
+      }
+      if (window.__mungTest) window.__mungTest.rhythm = { notes: notes, now: now, press: press }; // test hook (off normally)
+      info(); requestAnimationFrame(frame);
+    }
+  };
+
+  /* ---- 미로 탈출: collect all bones and reach the dog house, avoid the cats ---- */
+  var MazeGame = {
+    id: "maze", calm: false, energy: 5, mood: 25, hunger: 5,
+    intro: function (P) { return '<p>미로에서 뼈다귀 <b>' + P.bones + '개</b>를 모아 <b>강아지 집</b>으로 가요!<br>화면을 밀거나 화살표 버튼으로 움직여요.' + (P.cats ? '<br>고양이에게 잡히면 목숨 -1 (목숨 3개)' : "") + (P.bark ? '<br><b>멍!</b> 버튼: 주변 고양이를 3초 멈춰요.' : "") + '</p>'; },
+    starText: function (P) { return "★ 탈출 · ★★ " + P.t2 + "초 안에 · ★★★ " + P.t3 + "초 안에" + (P.cats ? " + 안 잡히기" : ""); },
+    stop: function () { if (this._alive) this._alive.on = false; },
+    start: function (api, P) {
+      var self = this, alive = { on: true }; self._alive = alive;
+      var C = P.w, R = P.h;
+      // --- maze: depth-first carve, then remove some walls so there are loops to escape cats
+      var walls = []; // walls[y][x] = {n,e,s,w}
+      for (var y = 0; y < R; y++) { walls.push([]); for (var x = 0; x < C; x++) walls[y].push({ n: 1, e: 1, s: 1, w: 1 }); }
+      var DIRS = { n: [0, -1, "s"], s: [0, 1, "n"], e: [1, 0, "w"], w: [-1, 0, "e"] };
+      (function carve() {
+        var seen = {}, stack = [[0, 0]]; seen["0,0"] = 1;
+        while (stack.length) {
+          var cur = stack[stack.length - 1], opts = [];
+          Object.keys(DIRS).forEach(function (d) { var nx = cur[0] + DIRS[d][0], ny = cur[1] + DIRS[d][1]; if (nx >= 0 && ny >= 0 && nx < C && ny < R && !seen[nx + "," + ny]) opts.push(d); });
+          if (!opts.length) { stack.pop(); continue; }
+          var d = opts[Math.floor(Math.random() * opts.length)], nx = cur[0] + DIRS[d][0], ny = cur[1] + DIRS[d][1];
+          walls[cur[1]][cur[0]][d] = 0; walls[ny][nx][DIRS[d][2]] = 0; seen[nx + "," + ny] = 1; stack.push([nx, ny]);
+        }
+        var extra = Math.round(C * R * .12);
+        for (var k = 0; k < extra; k++) {
+          var x2 = Math.floor(Math.random() * C), y2 = Math.floor(Math.random() * R), d2 = ["e", "s"][k % 2];
+          var nx2 = x2 + DIRS[d2][0], ny2 = y2 + DIRS[d2][1];
+          if (nx2 < C && ny2 < R) { walls[y2][x2][d2] = 0; walls[ny2][nx2][DIRS[d2][2]] = 0; }
+        }
+      })();
+      var start = [0, 0], home = [C - 1, R - 1], door = null, key = null, keyGot = false;
+      function open(x, y, d) { return !walls[y][x][d]; }
+      function blocked(x, y) { return door && !keyGot && x === door[0] && y === door[1]; }
+      function bfs(from, avoidDoor) { // distance + first step map from a cell
+        var q = [from], dist = {}, prev = {}; dist[from[0] + "," + from[1]] = 0;
+        while (q.length) {
+          var c = q.shift();
+          Object.keys(DIRS).forEach(function (d) {
+            if (!open(c[0], c[1], d)) return;
+            var nx = c[0] + DIRS[d][0], ny = c[1] + DIRS[d][1], k = nx + "," + ny;
+            if (dist[k] !== undefined || (avoidDoor && blocked(nx, ny))) return;
+            dist[k] = dist[c[0] + "," + c[1]] + 1; prev[k] = c; q.push([nx, ny]);
+          });
+        }
+        return { dist: dist, prev: prev };
+      }
+      if (P.key) { // door on the way home, key somewhere reachable before it
+        var path = [], b0 = bfs(start, false), c0 = home;
+        while (c0 && !(c0[0] === start[0] && c0[1] === start[1])) { path.unshift(c0); c0 = b0.prev[c0[0] + "," + c0[1]]; }
+        door = path[Math.floor(path.length * .65)];
+        var b1 = bfs(start, true), far = Object.keys(b1.dist).filter(function (k) { return b1.dist[k] > 4; });
+        key = (far[Math.floor(Math.random() * far.length)] || "1,0").split(",").map(Number);
+      }
+      var free = [];
+      for (y = 0; y < R; y++) for (x = 0; x < C; x++) if (!(x === start[0] && y === start[1]) && !(x === home[0] && y === home[1]) && !(door && x === door[0] && y === door[1]) && !(key && x === key[0] && y === key[1])) free.push([x, y]);
+      free = shuffle(free);
+      var bones = free.splice(0, P.bones).map(function (c) { return { x: c[0], y: c[1], got: false }; });
+      var bushes = P.bush ? free.splice(0, Math.round(C * R * .06)) : [];
+      var catStarts = free.filter(function (c) { return c[0] + c[1] > (C + R) * .45; }).slice(0, P.cats);
+      var cats = catStarts.map(function (c) { return { sx: c[0], sy: c[1], x: c[0], y: c[1], cx: c[0], cy: c[1], d: null, stun: 0 }; });
+      function isBush(x, y) { return bushes.some(function (b) { return b[0] === x && b[1] === y; }); }
+      var dog = { x: start[0], y: start[1], cx: start[0], cy: start[1], d: null, want: null, inv: 0 };
+      var lives = 3, hits = 0, got = 0, tm = 0, barkCD = 0, over = false;
+
+      var st = api.stage();
+      st.innerHTML = '<div class="mz-msg" id="mzMsg">뼈다귀를 모아요!</div><canvas class="mz-cv" id="mzCv"></canvas><div class="mz-pad">' +
+        '<button class="mz-b" data-d="w" aria-label="왼쪽">◀</button><div class="mz-mid"><button class="mz-b" data-d="n" aria-label="위">▲</button><button class="mz-b" data-d="s" aria-label="아래">▼</button></div><button class="mz-b" data-d="e" aria-label="오른쪽">▶</button>' +
+        (P.bark ? '<button class="mz-bark" id="mzBark">멍!</button>' : "") + '</div>';
+      var cv = st.querySelector("#mzCv"), cx = cv.getContext("2d"), msg = st.querySelector("#mzMsg"), W, H, cs, ox, oy;
+      var img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(dogSVG(state.breed, "happy", state.color, 0, state.wear, null, stageNow()).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '));
+      function size() {
+        var rr = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+        W = rr.width; H = rr.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cs = Math.floor(Math.min(W / C, H / R)); ox = (W - cs * C) / 2; oy = (H - cs * R) / 2;
+      }
+      size();
+      function info() { api.info(livesHTML(lives, 3) + ' ' + got + "/" + P.bones + (P.key ? (keyGot ? " 🔑" : "") : "") + " · " + Math.floor(tm) + "초"); }
+      function setWant(d) { dog.want = d; if (!dog.d) dog.d = d; }
+      st.querySelectorAll(".mz-b").forEach(function (b) { b.addEventListener("pointerdown", function (e) { e.preventDefault(); setWant(b.dataset.d); }); });
+      if (P.bark) st.querySelector("#mzBark").addEventListener("pointerdown", function (e) { e.preventDefault(); bark(); });
+      var sw = null;
+      cv.addEventListener("pointerdown", function (e) { sw = [e.clientX, e.clientY]; });
+      cv.addEventListener("pointerup", function (e) { if (!sw) return; var dx = e.clientX - sw[0], dy = e.clientY - sw[1]; sw = null; if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return; setWant(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "e" : "w") : (dy > 0 ? "s" : "n")); });
+      var keyMap = { ArrowLeft: "w", ArrowRight: "e", ArrowUp: "n", ArrowDown: "s", a: "w", d: "e", w: "n", s: "s" };
+      function onKey(e) { if (!alive.on) { document.removeEventListener("keydown", onKey); return; } if (keyMap[e.key]) { e.preventDefault(); setWant(keyMap[e.key]); } else if (e.key === " " && P.bark) { e.preventDefault(); bark(); } }
+      document.addEventListener("keydown", onKey);
+      function bark() {
+        if (barkCD > 0 || over) return;
+        barkCD = 6; sfx("bark2");
+        cats.forEach(function (c) { if (Math.abs(c.x - dog.x) + Math.abs(c.y - dog.y) <= 3.2) c.stun = 3; });
+        msg.textContent = "멍! 고양이들이 깜짝 놀랐어요";
+        var bb = st.querySelector("#mzBark"); if (bb) bb.classList.add("cool");
+      }
+      function canGo(x, y, d) { if (!open(x, y, d)) return false; var nx = x + DIRS[d][0], ny = y + DIRS[d][1]; return !blocked(nx, ny); }
+      // move an actor along the grid; at each cell centre it may turn
+      function step(a, speed, dt, choose) {
+        var rem = speed * dt;
+        while (rem > 0) {
+          if (a.x === a.cx && a.y === a.cy) { // at a centre
+            var nd = choose(a);
+            if (!nd) return;
+            a.d = nd; a.cx = a.x + DIRS[nd][0]; a.cy = a.y + DIRS[nd][1];
+          }
+          var dx = a.cx - a.x, dy = a.cy - a.y, len = Math.abs(dx) + Math.abs(dy), mv = Math.min(rem, len);
+          a.x += Math.sign(dx) * mv; a.y += Math.sign(dy) * mv; rem -= mv;
+          if (Math.abs(a.x - a.cx) < 1e-6 && Math.abs(a.y - a.cy) < 1e-6) { a.x = a.cx; a.y = a.cy; arrive(a); }
+        }
+      }
+      function arrive(a) {
+        if (a !== dog) return;
+        bones.forEach(function (b) { if (!b.got && b.x === dog.x && b.y === dog.y) { b.got = true; got++; sfx("catch"); msg.textContent = got === P.bones ? "다 모았어요! 강아지 집으로!" : "뼈다귀 " + got + "/" + P.bones; info(); } });
+        if (key && !keyGot && dog.x === key[0] && dog.y === key[1]) { keyGot = true; sfx("gold"); msg.textContent = "열쇠를 찾았어요! 울타리 문이 열려요"; info(); }
+        if (dog.x === home[0] && dog.y === home[1]) { if (got === P.bones) win(); else { msg.textContent = "뼈다귀를 " + (P.bones - got) + "개 더 모아 와요!"; } }
+      }
+      function dogChoose(a) {
+        if (a.want && canGo(a.x, a.y, a.want)) return a.want;
+        if (a.d && canGo(a.x, a.y, a.d)) return a.d;
+        return null;
+      }
+      function catChoose(c) {
+        if (c.stun > 0) return null;
+        var opts = Object.keys(DIRS).filter(function (d) { return canGo(c.x, c.y, d); });
+        if (!opts.length) return null;
+        var hidden = P.bush && isBush(Math.round(dog.x), Math.round(dog.y));
+        if (!hidden && Math.random() < P.smart) { // step toward the dog along the maze
+          var b = bfs([Math.round(dog.x), Math.round(dog.y)], true), best = null, bd = 1e9;
+          opts.forEach(function (d) { var k = (c.x + DIRS[d][0]) + "," + (c.y + DIRS[d][1]); if (b.dist[k] !== undefined && b.dist[k] < bd) { bd = b.dist[k]; best = d; } });
+          if (best) return best;
+        }
+        var back = c.d ? DIRS[c.d][2] : null, fw = opts.filter(function (d) { return d !== back; });
+        var pool = fw.length ? fw : opts;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+      function win() {
+        if (over) return; over = true; alive.on = false;
+        sfx("levelup"); msg.textContent = "탈출 성공!";
+        var t = Math.floor(tm), s2 = 1;
+        if (t <= P.t2) s2 = 2;
+        if (t <= P.t3 && (!P.cats || hits === 0)) s2 = 3;
+        api.later(700, function () { api.result(s2, Math.max(10, 300 - t * 2 + got * 10 - hits * 20), '<p>' + t + '초 만에 탈출! · 잡힌 횟수 ' + hits + '번</p>'); });
+      }
+      function lose() {
+        over = true; alive.on = false; sfx("nope"); msg.textContent = "앗, 목숨을 다 썼어요";
+        api.later(900, function () { api.result(0, got * 10, '<p>뼈다귀 ' + got + '/' + P.bones + ' · ' + Math.floor(tm) + '초</p>'); });
+      }
+      var lastT = performance.now();
+      function frame(ts) {
+        if (!alive.on) return;
+        var dt = Math.min(.05, (ts - lastT) / 1000); lastT = ts;
+        if (!Mini.carding()) {
+          tm += dt; barkCD = Math.max(0, barkCD - dt); dog.inv = Math.max(0, dog.inv - dt);
+          if (barkCD <= 0) { var bb = st.querySelector("#mzBark"); if (bb) bb.classList.remove("cool"); }
+          step(dog, P.speed, dt, dogChoose);
+          cats.forEach(function (c) { c.stun = Math.max(0, c.stun - dt); if (c.stun <= 0) step(c, P.catSpeed, dt, catChoose); });
+          if (dog.inv <= 0) cats.forEach(function (c) {
+            if (c.stun <= 0 && Math.abs(c.x - dog.x) + Math.abs(c.y - dog.y) < .6) {
+              lives--; hits++; dog.inv = 2; sfx("bump"); msg.textContent = lives > 0 ? "냐옹! 잡혔어요 (목숨 " + lives + ")" : "";
+              cats.forEach(function (k) { k.x = k.cx = k.sx; k.y = k.cy = k.sy; k.d = null; k.stun = 1; });
+              info(); if (lives <= 0) lose();
+            }
+          });
+          if (Math.floor(tm * 4) !== Math.floor((tm - dt) * 4)) info();
+        }
+        draw();
+        if (alive.on) requestAnimationFrame(frame);
+      }
+      function cxy(x, y) { return [ox + (x + .5) * cs, oy + (y + .5) * cs]; }
+      function draw() {
+        cx.clearRect(0, 0, W, H);
+        cx.fillStyle = "#9BE08A"; cx.fillRect(ox, oy, cs * C, cs * R);
+        bushes.forEach(function (b) { var p = cxy(b[0], b[1]); cx.fillStyle = "#4FAE48"; [[-.22, .1], [.22, .1], [0, -.15]].forEach(function (q) { cx.beginPath(); cx.arc(p[0] + q[0] * cs, p[1] + q[1] * cs, cs * .3, 0, 7); cx.fill(); }); });
+        // home + door + key + bones
+        var hp = cxy(home[0], home[1]), ready = got === P.bones;
+        cx.fillStyle = ready ? "#FFE07A" : "#EFE6D6"; cx.fillRect(hp[0] - cs * .45, hp[1] - cs * .45, cs * .9, cs * .9);
+        cx.fillStyle = "#E8465A"; cx.beginPath(); cx.moveTo(hp[0] - cs * .38, hp[1] - cs * .02); cx.lineTo(hp[0], hp[1] - cs * .38); cx.lineTo(hp[0] + cs * .38, hp[1] - cs * .02); cx.fill();
+        cx.fillStyle = "#B98A5E"; cx.fillRect(hp[0] - cs * .28, hp[1] - cs * .02, cs * .56, cs * .36); cx.fillStyle = "#4A3424"; cx.beginPath(); cx.arc(hp[0], hp[1] + cs * .34, cs * .14, Math.PI, 0); cx.fill();
+        if (door && !keyGot) { var dp = cxy(door[0], door[1]); cx.fillStyle = "#C98A4A"; for (var k2 = -2; k2 <= 2; k2++) cx.fillRect(dp[0] + k2 * cs * .17 - cs * .05, dp[1] - cs * .4, cs * .1, cs * .8); cx.fillRect(dp[0] - cs * .45, dp[1] - cs * .2, cs * .9, cs * .1); cx.fillRect(dp[0] - cs * .45, dp[1] + cs * .1, cs * .9, cs * .1); }
+        if (key && !keyGot) { var kp = cxy(key[0], key[1]); cx.strokeStyle = "#D9A21C"; cx.fillStyle = "#FFD34D"; cx.lineWidth = Math.max(2, cs * .08); cx.beginPath(); cx.arc(kp[0] - cs * .12, kp[1], cs * .14, 0, 7); cx.fill(); cx.stroke(); cx.beginPath(); cx.moveTo(kp[0], kp[1]); cx.lineTo(kp[0] + cs * .3, kp[1]); cx.moveTo(kp[0] + cs * .22, kp[1]); cx.lineTo(kp[0] + cs * .22, kp[1] + cs * .12); cx.stroke(); }
+        bones.forEach(function (b) { if (b.got) return; var p = cxy(b.x, b.y), w = cs * .5, r = cs * .1; cx.fillStyle = "#FFF3E2"; cx.strokeStyle = "#6B4E3D"; cx.lineWidth = 1.5; cx.beginPath(); [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (q) { cx.moveTo(p[0] + q[0] * w / 2 + r, p[1] + q[1] * r * .8); cx.arc(p[0] + q[0] * w / 2, p[1] + q[1] * r * .8, r, 0, 7); }); cx.fill(); cx.stroke(); cx.fillRect(p[0] - w / 2, p[1] - r * .7, w, r * 1.4); });
+        // walls
+        cx.strokeStyle = "#5A8A3C"; cx.lineWidth = Math.max(3, cs * .14); cx.lineCap = "round";
+        cx.beginPath();
+        for (var yy = 0; yy < R; yy++) for (var xx = 0; xx < C; xx++) {
+          var wl = walls[yy][xx], x0 = ox + xx * cs, y0 = oy + yy * cs;
+          if (wl.n) { cx.moveTo(x0, y0); cx.lineTo(x0 + cs, y0); }
+          if (wl.w) { cx.moveTo(x0, y0); cx.lineTo(x0, y0 + cs); }
+          if (xx === C - 1 && wl.e) { cx.moveTo(x0 + cs, y0); cx.lineTo(x0 + cs, y0 + cs); }
+          if (yy === R - 1 && wl.s) { cx.moveTo(x0, y0 + cs); cx.lineTo(x0 + cs, y0 + cs); }
+        }
+        cx.stroke();
+        // cats
+        cats.forEach(function (c) {
+          var p = cxy(c.x, c.y), r = cs * .38;
+          cx.fillStyle = "#F6B26B"; cx.strokeStyle = "#6B4E3D"; cx.lineWidth = 2;
+          cx.beginPath(); cx.moveTo(p[0] - r, p[1] - r * .2); cx.lineTo(p[0] - r * .8, p[1] - r * 1.05); cx.lineTo(p[0] - r * .25, p[1] - r * .6); cx.lineTo(p[0] + r * .25, p[1] - r * .6); cx.lineTo(p[0] + r * .8, p[1] - r * 1.05); cx.lineTo(p[0] + r, p[1] - r * .2);
+          cx.quadraticCurveTo(p[0] + r * 1.05, p[1] + r * .9, p[0], p[1] + r * .85); cx.quadraticCurveTo(p[0] - r * 1.05, p[1] + r * .9, p[0] - r, p[1] - r * .2); cx.fill(); cx.stroke();
+          cx.fillStyle = "#6B4E3D"; cx.beginPath(); cx.arc(p[0] - r * .35, p[1], r * .12, 0, 7); cx.arc(p[0] + r * .35, p[1], r * .12, 0, 7); cx.fill();
+          if (c.stun > 0) { cx.fillStyle = "#FFD34D"; cx.font = Math.round(cs * .35) + "px sans-serif"; cx.textAlign = "center"; cx.fillText("★", p[0] + Math.cos(tm * 8) * r, p[1] - r * 1.2); }
+        });
+        // dog
+        var dp2 = cxy(dog.x, dog.y), ds2 = cs * 1.05;
+        if (!(dog.inv > 0 && Math.floor(dog.inv * 10) % 2 === 0) && img.complete) cx.drawImage(img, dp2[0] - ds2 / 2, dp2[1] - ds2 * .62, ds2, ds2);
+        if (P.bush && isBush(Math.round(dog.x), Math.round(dog.y))) { cx.fillStyle = "rgba(79,174,72,.55)"; cx.beginPath(); cx.arc(dp2[0], dp2[1], cs * .45, 0, 7); cx.fill(); }
+        // fog: only see around the dog
+        if (P.fog) {
+          cx.save(); cx.fillStyle = "rgba(40,32,70,.92)"; cx.beginPath(); cx.rect(0, 0, W, H); cx.moveTo(dp2[0] + cs * 2.6, dp2[1]); cx.arc(dp2[0], dp2[1], cs * 2.6, 0, Math.PI * 2, true); cx.fill("evenodd");
+          var gr = cx.createRadialGradient(dp2[0], dp2[1], cs * 1.6, dp2[0], dp2[1], cs * 2.6); gr.addColorStop(0, "rgba(40,32,70,0)"); gr.addColorStop(1, "rgba(40,32,70,.92)");
+          cx.fillStyle = gr; cx.beginPath(); cx.arc(dp2[0], dp2[1], cs * 2.6, 0, 7); cx.fill(); cx.restore();
+          if (got === P.bones) { var hp2 = cxy(home[0], home[1]); cx.fillStyle = "#FFE07A"; cx.beginPath(); cx.arc(hp2[0], hp2[1], cs * .25, 0, 7); cx.fill(); }
+        }
+      }
+      if (window.__mungTest) window.__mungTest.maze = { walls: walls, dog: dog, bones: bones, home: home, door: door, key: key, keyGot: function () { return keyGot; }, setWant: setWant, cats: cats }; // test hook (off normally)
+      info(); requestAnimationFrame(frame);
+    }
+  };
+
   /* ================= settings ================= */
   function openSettings(confirmReset) {
     var html = '<h1>설정</h1>';
@@ -3496,11 +3868,17 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       game: { bpm: 144, style: "bounce", chords: ["C", "F", "G", "C", "Am", "F", "G", "C"], mel: [
         "E5 1 G5 .5 E5 .5 C5 1 G4 1", "A4 1 C5 .5 F5 .5 E5 1 D5 1", "B4 .5 D5 .5 G5 1 F5 .5 E5 .5 D5 1", "E5 1.5 C5 .5 C5 2",
         "A4 .5 C5 .5 E5 1 A5 1 G5 1", "F5 .5 E5 .5 D5 1 C5 1 A4 1", "B4 1 D5 .5 E5 .5 F5 1 D5 1", "C5 3 - 1"] },
+      dance: { bpm: 112, style: "bounce", chords: ["C", "Am", "F", "G", "C", "Am", "F", "G"], mel: [
+        "C5 .5 E5 .5 G5 .5 E5 .5 C6 1 G5 1", "A5 .5 G5 .5 E5 .5 C5 .5 E5 1 - 1", "F5 .5 A5 .5 C6 .5 A5 .5 G5 1 F5 1", "E5 .5 F5 .5 G5 1 D5 1 - 1",
+        "C5 .5 C5 .5 E5 .5 G5 .5 C6 1 B5 1", "A5 1 E5 .5 E5 .5 A5 1 G5 1", "F5 .5 E5 .5 D5 .5 C5 .5 D5 1 E5 1", "C5 2 G4 1 C5 1"] },
       night: { bpm: 70, style: "lull", chords: ["C", "Am", "F", "G", "C", "F", "G", "C"], mel: [
         "G4 2 E5 1 D5 1", "C5 2 A4 2", "A4 1 C5 1 F5 1 E5 1", "D5 4",
         "E5 2 G5 1 E5 1", "F5 2 A4 2", "B4 1 D5 1 G4 2", "C5 4"] }
     };
     function build(name) {
+      events = makeEvents(name); loopBeats = TRACKS[name].chords.length * 4; spb = 60 / TRACKS[name].bpm;
+    }
+    function makeEvents(name) { // the notes of one loop of a song, in beats (no side effects)
       var t = TRACKS[name], ev = [];
       t.chords.forEach(function (c, bar) {
         var b0 = bar * 4, tok = t.mel[bar].split(" "), at = b0;
@@ -3518,20 +3896,21 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
         }
       });
       ev.sort(function (a, b) { return a.t - b.t; });
-      events = ev; loopBeats = t.chords.length * 4; spb = 60 / t.bpm;
+      return ev;
     }
-    function voice(time, m, beats, kind) {
+    function voice(time, m, beats, kind, dest, beatLen) {
+      var spb2 = beatLen || spb, out = dest || musicBus;
       var f = 440 * Math.pow(2, (m - 69) / 12), len, peak, type;
-      if (kind === "mel") { type = "triangle"; peak = .2; len = Math.max(.35, beats * spb * .95); }
-      else if (kind === "bass") { type = "sine"; peak = .22; len = beats * spb * .9; }
+      if (kind === "mel") { type = "triangle"; peak = .2; len = Math.max(.35, beats * spb2 * .95); }
+      else if (kind === "bass") { type = "sine"; peak = .22; len = beats * spb2 * .9; }
       else if (kind === "chord") { type = "triangle"; peak = .045; len = .16; }
-      else { type = "sine"; peak = .07; len = spb * 1.6; }
+      else { type = "sine"; peak = .07; len = spb2 * 1.6; }
       var o = ctx.createOscillator(), g = ctx.createGain();
       o.type = type; o.frequency.value = f;
       g.gain.setValueAtTime(0, time);
       g.gain.linearRampToValueAtTime(peak, time + .012);
       g.gain.exponentialRampToValueAtTime(.0008, time + len);
-      o.connect(g); g.connect(musicBus);
+      o.connect(g); g.connect(out);
       o.start(time); o.stop(time + len + .05);
       if (kind === "mel") { // music-box sparkle one octave up
         var o2 = ctx.createOscillator(), g2 = ctx.createGain();
@@ -3539,7 +3918,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
         g2.gain.setValueAtTime(0, time);
         g2.gain.linearRampToValueAtTime(peak * .35, time + .008);
         g2.gain.exponentialRampToValueAtTime(.0008, time + Math.min(len, .5));
-        o2.connect(g2); g2.connect(musicBus);
+        o2.connect(g2); g2.connect(out);
         o2.start(time); o2.stop(time + len + .05);
       }
     }
@@ -3702,8 +4081,27 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       try { SFX[name](); } catch (e) {}
     }
     updateBtn();
+    /* ---- songs for the rhythm game: play a whole song on its own bus, in sync with a clock ---- */
+    var songBus = null;
+    function songChart(name) { return { notes: makeEvents(name).filter(function (e) { return e.i === "mel"; }), beats: TRACKS[name].chords.length * 4 }; }
+    function songStart(name, bpm, loops) { // returns the audio time the song starts at, or null without sound
+      if (!ctx || ctx.state !== "running") return null;
+      songStop();
+      var beatLen = 60 / bpm, ev = makeEvents(name), beats = TRACKS[name].chords.length * 4, t0 = ctx.currentTime + Math.max(1.4, 4 * beatLen + .3);
+      songBus = ctx.createGain(); songBus.gain.value = .55; songBus.connect(master);
+      musicBus.gain.setTargetAtTime(0, ctx.currentTime, .05);
+      for (var r = 0; r < loops; r++) ev.forEach(function (e) { voice(t0 + (r * beats + e.t) * beatLen, e.m, e.d, e.i, songBus, beatLen); });
+      for (var k = 0; k < 4; k++) tone(k === 3 ? 1760 : 880, 0, .08, "sine", .12, (t0 - ctx.currentTime) - (4 - k) * beatLen); // count-in clicks
+      return t0;
+    }
+    function songStop() {
+      if (songBus) { var b = songBus; songBus = null; try { b.gain.setTargetAtTime(0, ctx.currentTime, .03); setTimeout(function () { try { b.disconnect(); } catch (e) {} }, 300); } catch (e) {} }
+      if (ctx && musicBus) musicBus.gain.setTargetAtTime(musicOn ? .5 : 0, ctx.currentTime, .2);
+    }
+    function clock() { return ctx && ctx.state === "running" ? ctx.currentTime - (ctx.outputLatency || 0) : performance.now() / 1000; }
     function note(f) { if (sfxOn && ctx && ctx.state === "running") { try { tone(f, 0, .35, "triangle", .14); tone(f * 2, 0, .2, "sine", .05); } catch (e) {} } }
     return { start: start, pause: pause, toggleMusic: toggleMusic, toggleSfx: toggleSfx, setTrack: setTrack, sfx: sfx, note: note,
+      songChart: songChart, songStart: songStart, songStop: songStop, clock: clock,
       get musicOn() { return musicOn; }, get sfxOn() { return sfxOn; } };
   })();
   var sfx = Sound.sfx;
