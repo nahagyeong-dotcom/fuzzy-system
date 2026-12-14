@@ -525,6 +525,23 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
 .dig-grid.big { gap: 4px; padding: 8px; } .dig-grid.big .tile { border-radius: 8px; } .dig-grid.big .sniff { font-size: .62rem; }
 .gold-slot { opacity: .7; } .gold-slot.on { opacity: 1; filter: drop-shadow(0 0 5px rgba(255,200,40,.9)); }
 .shield-on { font-size: 1rem; }
+/* lasting effects from special items */
+.aura { position: absolute; left: calc(50% + var(--dx, 0px)); bottom: 7%; width: var(--dw); aspect-ratio: 1; transform: translateX(-50%); pointer-events: none; transition: left var(--walkT, 0s) linear; }
+.aura.back { z-index: 1; } .aura.front { z-index: 3; overflow: visible; }
+.aura .glow { position: absolute; inset: -6% 0 6%; border-radius: 50%; background: radial-gradient(circle, rgba(255,230,140,.6), rgba(255,230,140,.18) 45%, rgba(255,230,140,0) 68%); animation: auraPulse 2.6s ease-in-out infinite; }
+@keyframes auraPulse { 50% { transform: scale(1.08); opacity: .75; } }
+.aura .tw { position: absolute; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: auraTwinkle 2.4s ease-in-out infinite; filter: drop-shadow(0 0 3px rgba(255,220,120,.9)); }
+.aura .tw.gem { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); filter: drop-shadow(0 0 4px rgba(191,232,255,.95)); }
+@keyframes auraTwinkle { 0%, 100% { transform: scale(0) rotate(0); opacity: 0; } 40% { transform: scale(1) rotate(45deg); opacity: 1; } 70% { transform: scale(.6) rotate(90deg); opacity: .6; } }
+.aura .flake { position: absolute; top: -6%; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 3px rgba(160,200,255,.9); animation: auraSnow linear infinite; }
+@keyframes auraSnow { from { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } to { transform: translate(14px, 22vh); opacity: 0; } }
+.aura .feather { position: absolute; top: 0; width: 10px; height: 18px; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: #fff; border: 1px solid #D9D3E6; animation: auraFeather 6s ease-in-out infinite; }
+@keyframes auraFeather { 0% { transform: translate(0, -10px) rotate(-20deg); opacity: 0; } 15% { opacity: 1; } 50% { transform: translate(18px, 40%) rotate(25deg); } 100% { transform: translate(-6px, 90%) rotate(-15deg); opacity: 0; } }
+.dog-wrap.rudolph svg ellipse[fill="#E8465A"] { animation: rudolph 1.4s ease-in-out infinite; }
+@keyframes rudolph { 50% { filter: drop-shadow(0 0 6px #FF5A6E) brightness(1.25); } }
+.item.special { position: relative; border-color: #F2C94C; background: linear-gradient(#FFFBEA, #fff); }
+.item.special[aria-pressed="true"] { border-color: var(--fav-deep); }
+.sp-badge { position: absolute; top: 4px; left: 4px; z-index: 1; font-family: var(--font-display); font-size: .66rem; color: #fff; background: linear-gradient(90deg, #F2C94C, #E0A21C); padding: 1px 6px; border-radius: 999px; }
 /* rhythm */
 .mg-rhythm { padding: 8px; gap: 8px; }
 .rh-wrap { position: relative; flex: 1; width: 100%; min-height: 0; border-radius: 16px; overflow: hidden; background: linear-gradient(#FFF6FA, var(--fav-soft)); }
@@ -598,7 +615,9 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     <div class="rug"></div>
     <div class="bed"></div>
     <div class="bubble" id="bubble"></div>
+    <div class="aura back" id="auraBack" aria-hidden="true"></div>
     <div class="dog-wrap" id="dogWrap" role="button" aria-label="강아지 쓰다듬기"></div>
+    <div class="aura front" id="auraFront" aria-hidden="true"></div>
     <button class="need" id="needBadge" type="button" hidden></button>
     <button class="shop-btn" id="shopBtn" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="#6B4E3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 9a3 3 0 1 1 4 2.8c-.6.3-1 .9-1 1.6V14"/><path d="M16 14 3.5 22.5c-1 .7-.5 2.5.8 2.5h23.4c1.3 0 1.8-1.8.8-2.5z" fill="var(--fav)"/></svg><span>옷 가게</span></button>
   </section>
@@ -792,7 +811,20 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     { id: "bee",        slot: "body", name: "꿀벌 옷",       price: 45 },
     { id: "snowknit",   slot: "body", name: "눈꽃 스웨터",   price: 45 },
     { id: "floatie",    slot: "body", name: "수영 튜브",     price: 50 },
-    { id: "astronaut",  slot: "body", name: "우주복",        price: 70 }
+    { id: "astronaut",  slot: "body", name: "우주복",        price: 70 },
+    // special items: worth saving up for
+    { id: "reindeer",   slot: "head", name: "루돌프 뿔",     price: 80 },
+    { id: "halo",       slot: "head", name: "천사 링",       price: 100 },
+    { id: "unicorn",    slot: "head", name: "유니콘 뿔",     price: 120 },
+    { id: "jewelcrown", slot: "head", name: "보석 왕관",     price: 180 },
+    { id: "goldglass",  slot: "face", name: "금테 안경",     price: 80 },
+    { id: "mask",       slot: "face", name: "가면무도회 가면", price: 90 },
+    { id: "goldbow",    slot: "neck", name: "황금 나비넥타이", price: 80 },
+    { id: "diamond",    slot: "neck", name: "다이아몬드 목걸이", price: 130 },
+    { id: "tuxedo",     slot: "body", name: "턱시도",        price: 110 },
+    { id: "knight",     slot: "body", name: "기사 갑옷",     price: 140 },
+    { id: "gown",       slot: "body", name: "공주 드레스",   price: 170 },
+    { id: "wings",      slot: "body", name: "천사 날개",     price: 200 }
   ];
   var SLOTS = [
     { key: "head", name: "모자", vb: "45 -22 110 88" },
@@ -860,6 +892,13 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       case "pearl":
         for (i = 0; i <= 12; i++) { var t = i / 12, x = (1 - t) * (1 - t) * 62 + 2 * (1 - t) * t * 100 + t * t * 138, y = (1 - t) * (1 - t) * 134 + 2 * (1 - t) * t * 160 + t * t * 134; s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" fill="#FFF8F0" stroke="#B9A595" stroke-width="1.5"/>'; }
         return s + '<path d="' + heartPath(100, 157, 7) + '" fill="' + c.main + '"' + st.replace("3", "2") + '/>';
+      case "wings":
+        var wing = function (sx) {
+          var o2 = "", k;
+          for (k = 0; k < 5; k++) { var wx = 100 + sx * (50 + k * 8), wy = 112 + k * 11; o2 += '<ellipse cx="' + wx + '" cy="' + wy + '" rx="' + (30 - k * 3) + '" ry="12" transform="rotate(' + (sx * (-34 + k * 13)) + ' ' + wx + ' ' + wy + ')" fill="#FFFFFF" stroke="#C9C2D6" stroke-width="2.2"/>'; }
+          return o2;
+        };
+        return '<g opacity=".97">' + wing(-1) + wing(1) + '</g>';
       case "cape":
         return '<path d="M64 128 L36 190 Q100 202 164 190 L136 128 Z" fill="#E8465A"' + st + '/><path d="M70 134 L50 184 Q100 194 150 184 L130 134 Z" fill="#FFD34D" opacity=".35"/>';
       case "straw":
@@ -889,6 +928,29 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
           '<circle cx="100" cy="156" r="12" fill="#FFD34D"' + st + '/><path d="M90 156 h20 M100 158 v8" stroke="' + OL + '" stroke-width="2.5" stroke-linecap="round"/><circle cx="96" cy="151" r="3" fill="#fff" opacity=".8"/>';
       case "necktie":
         return '<path d="M74 132 L100 146 L86 154 Z M126 132 L100 146 L114 154 Z" fill="#FFFFFF"' + st + '/><path d="M95 145 L105 145 L104 152 L96 152 Z" fill="' + c.deep + '"' + st + '/><path d="M96 152 L104 152 L109 176 L100 184 L91 176 Z" fill="' + c.deep + '"' + st + '/><path d="M94 162 L106 158 M93 170 L107 166" stroke="#fff" stroke-width="2" opacity=".6"/>';
+      case "reindeer":
+        return '<g transform="translate(0 ' + ty + ')"><path d="M80 42 Q72 24 74 6 M75 24 Q64 20 60 10 M76 32 Q66 32 60 26 M120 42 Q128 24 126 6 M125 24 Q136 20 140 10 M124 32 Q134 32 140 26" stroke="' + OL + '" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M80 42 Q72 24 74 6 M75 24 Q64 20 60 10 M76 32 Q66 32 60 26 M120 42 Q128 24 126 6 M125 24 Q136 20 140 10 M124 32 Q134 32 140 26" stroke="#B98A5E" stroke-width="4.5" fill="none" stroke-linecap="round"/>' +
+          '<path d="M62 58 Q100 24 138 58" stroke="' + OL + '" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M62 58 Q100 24 138 58" stroke="#E8465A" stroke-width="4.5" fill="none" stroke-linecap="round"/></g>' +
+          '<ellipse cx="100" cy="101" rx="10" ry="8" fill="#E8465A" stroke="' + OL + '" stroke-width="2.4"/><ellipse cx="96.5" cy="98" rx="3.2" ry="2.2" fill="#fff" opacity=".85"/>';
+      case "halo":
+        return '<g transform="translate(0 ' + ty + ')"><ellipse cx="100" cy="18" rx="30" ry="8" fill="none" stroke="#FFF3B0" stroke-width="10" opacity=".55"/><ellipse cx="100" cy="18" rx="28" ry="7" fill="none" stroke="#FFD34D" stroke-width="5"/><ellipse cx="100" cy="17" rx="28" ry="7" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/></g>';
+      case "unicorn":
+        return '<g transform="translate(0 ' + ty + ')"><path d="M90 40 L100 -6 L110 40 Z" fill="#FFF3C4"' + st + '/><path d="M93 30 L107 26 M95 20 L105 17 M97 10 L103 8" stroke="#F2C94C" stroke-width="2.5" stroke-linecap="round"/>' +
+          '<path d="M60 58 Q100 24 140 58" stroke="' + OL + '" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M60 58 Q100 24 140 58" stroke="' + c.main + '" stroke-width="5" fill="none" stroke-linecap="round"/>' + flowerAt(74, 44, 4.5, "#FF9BBB") + flowerAt(126, 44, 4.5, "#C2A9FF") + '</g>';
+      case "jewelcrown":
+        return '<g transform="translate(0 ' + ty + ')"><path d="M70 46 L66 8 L84 24 L100 -2 L116 24 L134 8 L130 46 Z" fill="#FFD34D"' + st + '/><rect x="68" y="36" width="64" height="12" rx="3" fill="#C9485B"' + st + '/>' +
+          '<circle cx="66" cy="8" r="4" fill="#fff"/><circle cx="100" cy="-2" r="5" fill="#fff"/><circle cx="134" cy="8" r="4" fill="#fff"/>' +
+          '<path d="M100 18 L106 26 L100 34 L94 26 Z" fill="#7CC8FF" stroke="' + OL + '" stroke-width="1.6"/><circle cx="82" cy="30" r="4" fill="#5DBB55" stroke="' + OL + '" stroke-width="1.4"/><circle cx="118" cy="30" r="4" fill="#C2A9FF" stroke="' + OL + '" stroke-width="1.4"/>' +
+          '<circle cx="80" cy="42" r="2.5" fill="#FFD34D"/><circle cx="92" cy="42" r="2.5" fill="#FFD34D"/><circle cx="108" cy="42" r="2.5" fill="#FFD34D"/><circle cx="120" cy="42" r="2.5" fill="#FFD34D"/></g>';
+      case "goldglass":
+        return '<circle cx="80" cy="85" r="13" fill="rgba(255,240,180,.25)" stroke="#D9A21C" stroke-width="3.2"/><circle cx="120" cy="85" r="13" fill="rgba(255,240,180,.25)" stroke="#D9A21C" stroke-width="3.2"/><path d="M93 84 Q100 79 107 84 M67 82 L52 77 M133 82 L148 77" stroke="#D9A21C" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M52 78 Q48 110 62 124 M148 78 Q152 110 138 124" stroke="#D9A21C" stroke-width="1.4" fill="none"/>';
+      case "mask":
+        return '<path fill-rule="evenodd" d="M58 82 Q78 64 100 80 Q122 64 142 82 Q140 100 120 98 Q108 96 100 90 Q92 96 80 98 Q60 100 58 82 Z M80 77 a9 7 0 1 0 0.1 0 Z M120 77 a9 7 0 1 0 0.1 0 Z" fill="' + c.deep + '" stroke="' + OL + '" stroke-width="2.6"/>' +
+          '<path d="M140 80 Q156 60 150 40 Q144 58 136 72" fill="#FFD34D" stroke="' + OL + '" stroke-width="2"/><circle cx="68" cy="84" r="2" fill="#FFD34D"/><circle cx="132" cy="84" r="2" fill="#FFD34D"/><circle cx="100" cy="82" r="2.2" fill="#FFD34D"/>';
+      case "goldbow":
+        return '<path d="M100 146 L76 132 L76 160 Z M100 146 L124 132 L124 160 Z" fill="#FFD34D"' + st + '/><path d="M82 140 L92 146 M118 140 L108 146" stroke="#fff" stroke-width="2" opacity=".7"/><circle cx="100" cy="146" r="6" fill="#E0B12F"' + st + '/><path d="' + starPath(84, 134, 4, 1.6) + '" fill="#fff"/>';
+      case "diamond":
+        return '<path d="M62 134 Q100 160 138 134" stroke="#D9D3DE" stroke-width="2.4" fill="none"/><path d="M90 150 L110 150 L116 158 L100 176 L84 158 Z" fill="#BFE8FF"' + st + '/><path d="M84 158 L116 158 M95 150 L100 176 L105 150" stroke="#7CC8FF" stroke-width="1.6" fill="none"/><path d="M92 154 l3 -3" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>';
       case "beanie":
         return '<g transform="translate(0 ' + ty + ')"><path d="M70 44 Q70 12 100 12 Q130 12 130 44 Z" fill="' + c.main + '"' + st + '/><path d="M80 20 V42 M92 14 V42 M108 14 V42 M120 20 V42" stroke="#fff" stroke-width="2.5" opacity=".5"/><rect x="66" y="36" width="68" height="13" rx="6.5" fill="' + c.deep + '"' + st + '/><circle cx="100" cy="9" r="8" fill="#FFFFFF"' + st + '/></g>';
       case "cap":
@@ -928,6 +990,19 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       inner += '<path d="M30 172 h140" stroke="' + OL + '" stroke-width="3"/>';
     } else if (id === "raincoat") {
       inner = '<rect x="30" y="118" width="140" height="62" fill="#FFD34D"/><path d="M100 120 V180" stroke="#E0B12F" stroke-width="3"/><circle cx="92" cy="150" r="3.5" fill="#fff" stroke="' + OL + '" stroke-width="2"/><circle cx="92" cy="166" r="3.5" fill="#fff" stroke="' + OL + '" stroke-width="2"/><path d="M114 158 h18 v10 h-18 z" fill="none" stroke="#E0B12F" stroke-width="3"/>';
+    } else if (id === "tuxedo") {
+      inner = '<rect x="30" y="118" width="140" height="76" fill="#2E2A3A"/><path d="M84 118 L100 170 L116 118 Z" fill="#FFFFFF"/><path d="M84 118 L96 146 M116 118 L104 146" stroke="#4A4458" stroke-width="3"/><circle cx="100" cy="152" r="2.4" fill="#2E2A3A"/><circle cx="100" cy="162" r="2.4" fill="#2E2A3A"/><path d="M130 136 h12 v4 h-12 z" fill="' + c.main + '"/>';
+      extra = '<path d="M100 140 L88 133 L88 147 Z M100 140 L112 133 L112 147 Z" fill="#2E2A3A" stroke="' + OL + '" stroke-width="2"/><circle cx="100" cy="140" r="3.5" fill="#2E2A3A"/>';
+    } else if (id === "knight") {
+      inner = '<rect x="30" y="118" width="140" height="76" fill="#C9D2E0"/><path d="M30 148 h140 M30 170 h140" stroke="#9AA6BA" stroke-width="3"/><path d="M100 120 V194" stroke="#9AA6BA" stroke-width="2"/>' +
+        '<path d="M90 132 H110 V146 Q110 156 100 160 Q90 156 90 146 Z" fill="' + c.main + '" stroke="#D9A21C" stroke-width="2.5"/><path d="M100 136 V156 M94 144 H106" stroke="#FFD34D" stroke-width="2.4"/>' +
+        '<circle cx="50" cy="132" r="3" fill="#9AA6BA"/><circle cx="150" cy="132" r="3" fill="#9AA6BA"/><circle cx="50" cy="160" r="3" fill="#9AA6BA"/><circle cx="150" cy="160" r="3" fill="#9AA6BA"/>';
+    } else if (id === "gown") {
+      inner = '<rect x="30" y="118" width="140" height="80" fill="' + c.main + '"/><path d="M80 120 Q100 132 120 120" stroke="#fff" stroke-width="3" fill="none"/>';
+      [[78, 140], [100, 146], [122, 140], [90, 162], [112, 164], [100, 180]].forEach(function (pt) { inner += '<path d="' + starPath(pt[0], pt[1], 4, 1.6) + '" fill="#fff" opacity=".9"/>'; });
+      extra = '<path d="M' + (100 - rx - 18) + ' 192 Q' + (100 - rx) + ' 150 ' + (100 - rx * .6) + ' 150 L' + (100 + rx * .6) + ' 150 Q' + (100 + rx) + ' 150 ' + (100 + rx + 18) + ' 192 Q100 202 ' + (100 - rx - 18) + ' 192 Z" fill="' + c.main + '" stroke="' + OL + '" stroke-width="3" stroke-linejoin="round" opacity=".96"/>' +
+        '<path d="M' + (100 - rx - 10) + ' 186 q8 8 16 0 q8 8 16 0 q8 8 16 0 q8 8 16 0 q8 8 16 0 q8 8 16 0 q8 8 16 0" stroke="#fff" stroke-width="3" fill="none" opacity=".85"/>' +
+        '<path d="' + starPath(100 - rx * .5, 172, 4.5, 2) + '" fill="#FFE07A"/><path d="' + starPath(100 + rx * .5, 176, 4.5, 2) + '" fill="#FFE07A"/>';
     } else if (id === "overalls") {
       inner = '<rect x="30" y="146" width="140" height="50" fill="#6C8FD6"/><rect x="84" y="126" width="32" height="24" rx="3" fill="#6C8FD6" stroke="#4E6FB8" stroke-width="2"/><path d="M84 128 L64 118 M116 128 L136 118" stroke="#6C8FD6" stroke-width="7" stroke-linecap="round"/><circle cx="88" cy="131" r="3" fill="#FFD34D"/><circle cx="112" cy="131" r="3" fill="#FFD34D"/><path d="M92 136 h16 v8 h-16 z" fill="none" stroke="#4E6FB8" stroke-width="2"/><path d="M30 146 h140" stroke="#4E6FB8" stroke-width="2"/>';
     } else if (id === "bee") {
@@ -986,7 +1061,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       headT = 'translate(100 ' + neckY.toFixed(1) + ') rotate(-8) scale(' + hs + ') translate(-100 -138)';
     }
     s += '<g transform="' + bodyT + '">';
-    if (wear.body === "cape") s += drawItem("cape", c, topY, rx, uid);
+    if (wear.body === "cape" || wear.body === "wings") s += drawItem(wear.body, c, topY, rx, uid);
     // tail
     s += '<g' + (droop ? ' transform="rotate(48 140 158)"' : "") + '><g class="tail">';
     if (b.tail === "curl") s += '<circle cx="147" cy="130" r="17" fill="' + b.fur + '"' + st + '/><circle cx="147" cy="130" r="7" fill="' + b.muzzle + '"/>';
@@ -996,7 +1071,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     // body, clothes, paws
     s += '<ellipse cx="100" cy="154" rx="' + rx + '" ry="34" fill="' + b.fur + '"' + st + '/>';
     if (breed === "shiba" || breed === "corgi") s += '<ellipse cx="100" cy="158" rx="24" ry="24" fill="' + b.muzzle + '"/>';
-    if (wear.body && wear.body !== "cape") s += drawItem(wear.body, c, topY, rx, uid);
+    if (wear.body && wear.body !== "cape" && wear.body !== "wings") s += drawItem(wear.body, c, topY, rx, uid);
     var py = breed === "corgi" ? 185 : 186;
     s += '<ellipse cx="78" cy="' + py + '" rx="14" ry="9" fill="' + b.fur + '"' + st + '/><ellipse cx="122" cy="' + py + '" rx="14" ry="9" fill="' + b.fur + '"' + st + '/>';
     if (dirty > 0) s += '<ellipse cx="72" cy="152" rx="9" ry="6" fill="#A57A50" opacity=".55"/><ellipse cx="128" cy="166" rx="7" ry="5" fill="#A57A50" opacity=".55"/>';
@@ -1101,6 +1176,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     var cls = "";
     var old = $("dogWrap").querySelector(".dog");
     if (old) ["jump", "chomp", "shake", "eat", "walk", "slowwalk", "sniff"].forEach(function (k) { if (old.classList.contains(k)) cls += " " + k; });
+    renderAura();
     var flies = !state.sleeping && state.stats.clean < 30;
     $("dogWrap").innerHTML = dogSVG(state.breed, mood(), state.color, dirtLevel(), state.wear, null, stageNow()) +
       (flies ? '<span class="fly"></span><span class="fly f2"></span>' : "");
@@ -1118,6 +1194,29 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       setTimeout(function () { say("기운이 났어요! 고마워요"); sfx("bark2"); }, 1500);
     }
     lastBase = base;
+  }
+  // special items leave a lasting effect around the dog on the main screen
+  var AURA_KIND = { halo: "angel", wings: "angel", unicorn: "rainbow", jewelcrown: "gem", diamond: "gem", gown: "gem", reindeer: "snow",
+    goldglass: "gold", mask: "gold", goldbow: "gold", tuxedo: "gold", knight: "gold" };
+  var auraKey = "";
+  function renderAura() {
+    var kinds = [], n = 0;
+    Object.keys(state.wear || {}).forEach(function (sl) { var id = state.wear[sl], it = id && itemOf(id); if (it && it.price >= 80 && AURA_KIND[id]) { n++; if (kinds.indexOf(AURA_KIND[id]) < 0) kinds.push(AURA_KIND[id]); } });
+    var key = kinds.join(",") + n;
+    if (key === auraKey) return;
+    auraKey = key;
+    var back = "", front = "";
+    if (kinds.indexOf("angel") >= 0 || n >= 3) back += '<i class="glow"></i>';
+    var count = n ? 5 + n * 3 : 0, cols = { gold: ["#FFD34D", "#FFE89A"], gem: ["#FFFFFF", "#BFE8FF", "#FFD3F0"], rainbow: ["#FF8FB1", "#FFD34D", "#7FE0BF", "#8FD0FF", "#C2A9FF"], angel: ["#FFE89A", "#FFFFFF"], snow: ["#FFFFFF"] };
+    for (var i = 0; i < count; i++) {
+      var kd = kinds[i % kinds.length], pal = cols[kd], col = pal[i % pal.length];
+      var x = (8 + Math.random() * 84).toFixed(0), y = (4 + Math.random() * 80).toFixed(0), d = (Math.random() * 2.4).toFixed(2), sz = (8 + Math.random() * 9).toFixed(0);
+      front += '<i class="tw' + (kd === "gem" ? " gem" : "") + '" style="left:' + x + '%;top:' + y + '%;width:' + sz + 'px;height:' + sz + 'px;background:' + col + ';animation-delay:-' + d + 's"></i>';
+    }
+    if (kinds.indexOf("snow") >= 0) for (i = 0; i < 8; i++) front += '<i class="flake" style="left:' + (Math.random() * 100).toFixed(0) + '%;animation-delay:-' + (Math.random() * 4).toFixed(2) + 's;animation-duration:' + (3 + Math.random() * 2).toFixed(2) + 's"></i>';
+    if (kinds.indexOf("angel") >= 0) for (i = 0; i < 3; i++) front += '<i class="feather" style="left:' + (15 + Math.random() * 70).toFixed(0) + '%;animation-delay:-' + (Math.random() * 6).toFixed(2) + 's"></i>';
+    $("auraBack").innerHTML = back; $("auraFront").innerHTML = front;
+    $("dogWrap").classList.toggle("rudolph", state.wear.head === "reindeer");
   }
   function renderGauges() {
     var html = "";
@@ -1808,7 +1907,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       var owned = state.owned.indexOf(it.id) !== -1, worn = state.wear[it.slot] === it.id, w = {};
       w[it.slot] = it.id;
       var tag = worn ? '<span class="tag on">입는 중</span>' : owned ? '<span class="tag">내 옷장</span>' : '<span class="price"><svg viewBox="0 0 24 24"><path d="' + heartPath(12, 12, 7.5) + '" fill="#FF6B8E"/></svg>' + it.price + '</span>';
-      html += '<button class="item" data-item="' + it.id + '" aria-pressed="' + (shopSel === it.id) + '"><span class="thumb">' + dogSVG(state.breed, "normal", state.color, 0, w, slot.vb) + '</span><span class="nm">' + it.name + '</span>' + tag + '</button>';
+      html += '<button class="item' + (it.price >= 80 ? " special" : "") + '" data-item="' + it.id + '" aria-pressed="' + (shopSel === it.id) + '">' + (it.price >= 80 ? '<span class="sp-badge">스페셜</span>' : "") + '<span class="thumb">' + dogSVG(state.breed, "normal", state.color, 0, w, slot.vb) + '</span><span class="nm">' + it.name + '</span>' + tag + '</button>';
     });
     html += '</div><div class="shop-bar">';
     if (!sel) html += '<p class="hint">' + (shopNote || "입어 보고 싶은 옷을 눌러 보세요") + '</p>';
