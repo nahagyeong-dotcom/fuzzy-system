@@ -1171,7 +1171,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   // Growing up needs BOTH enough hearts and enough days together, so the dog grows slowly like a real puppy.
   var STAGES = [
     { name: "아기 강아지", at: 0,   day: 1 },
-    { name: "꼬마 강아지", at: 80,  day: 15 }, // about 2 weeks after adoption
+    { name: "꼬마 강아지", at: 80,  day: 15, skip: true }, // not used any more: the dog goes straight from baby to grown-up
     { name: "다 큰 강아지", at: 300, day: 183 } // about 6 months after adoption
   ];
   function daysTogether() {
@@ -1181,7 +1181,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   }
   function stageTarget() {
     var d = daysTogether(), h = state.totalHearts;
-    for (var i = STAGES.length - 1; i > 0; i--) if (h >= STAGES[i].at && d >= STAGES[i].day) return i;
+    for (var i = STAGES.length - 1; i > 0; i--) if (!STAGES[i].skip && h >= STAGES[i].at && d >= STAGES[i].day) return i;
     return 0;
   }
   function stageNow() { return state ? Math.min(state.stage || 0, 2) : 0; }
@@ -1194,7 +1194,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     if (!state || growPending) return;
     var target = stageTarget(), from = stageNow();
     if (target <= from) return;
-    var now = from + 1; // one step at a time
+    var now = target;
     growPending = true;
     setTimeout(function () {
       whenModalFree(function () {
@@ -1275,13 +1275,14 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   }
   function showGrowth() {
     var now = stageNow(), days = daysTogether();
-    var html = '<div class="card grow-card"><h2>' + josa(state.name, "의") + ' 성장 기록</h2><p class="eyebrow">함께한 지 ' + days + '일째</p><div class="grow-steps">';
+    var html = '<div class="card grow-card"><h2>' + josa(state.name, "의") + ' 성장 기록</h2><p class="eyebrow">함께한 지 ' + days + '일째</p><div class="grow-steps" style="grid-template-columns:repeat(2,1fr)">';
     STAGES.forEach(function (st, i) {
+      if (st.skip) return;
       html += '<div class="step' + (i === now ? " cur" : "") + (i > now ? " locked" : "") + '">' + dogSVG(state.breed, i === now ? "happy" : "normal", state.color, 0, state.wear, null, i) + '<span>' + st.name + '</span></div>';
     });
     html += '</div>';
     if (now < 2) {
-      var next = STAGES[now + 1], prev = STAGES[now];
+      var next = STAGES[2], prev = STAGES[0];
       var hp = Math.min(100, (state.totalHearts - prev.at) / (next.at - prev.at) * 100);
       var dp = Math.min(100, (days - prev.day) / (next.day - prev.day) * 100);
       html += '<p class="grow-next">' + next.name + '가 되려면</p><div class="grow-goals">' +
@@ -4110,6 +4111,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     state.owned = state.owned || []; state.wear = state.wear || {};
     // older saves: never show a stage the new (slower) rules have not reached yet
     state.stage = Math.min(state.stage == null ? 0 : state.stage, stageTarget());
+    if (state.stage === 1) state.stage = 0; // the 꼬마 stage was removed
     var away = Date.now() - state.last;
     advance(Date.now());
     $("app").hidden = false;
