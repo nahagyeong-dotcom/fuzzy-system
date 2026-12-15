@@ -1270,8 +1270,8 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
   // Growing up needs BOTH enough hearts and enough days together, so the dog grows slowly like a real puppy.
   var STAGES = [
     { name: "아기 강아지", at: 0,   day: 1 },
-    { name: "꼬마 강아지", at: 80,  day: 15, skip: true }, // not used any more: the dog goes straight from baby to grown-up
-    { name: "다 큰 강아지", at: 300, day: 183 } // about 6 months after adoption
+    { name: "꼬마 강아지", at: 300, day: 183 },             // about 6 months after adoption
+    { name: "다 큰 강아지", at: 300, day: 9999, skip: true } // not used any more
   ];
   function daysTogether() {
     var a = new Date(state.created), b = new Date();
@@ -1305,7 +1305,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
         $("modal").innerHTML = '<div class="card grow-card"><p class="eyebrow">함께한 지 ' + daysTogether() + '일째, 축하해요!</p><h2>' + josa(state.name, "가") + '<br>' + STAGES[now].name + '로 자랐어요!</h2>' +
           '<div class="grow-row"><div class="was">' + dogSVG(state.breed, "normal", state.color, 0, state.wear, null, from) + '<span>' + STAGES[from].name + '</span></div><div class="arrow">→</div>' +
           '<div class="now">' + dogSVG(state.breed, "happy", state.color, 0, state.wear, null, now) + '<span>' + STAGES[now].name + '</span></div></div>' +
-          '<p>' + (now === 2 ? "늠름하게 다 컸어요. " + escapeHtml(owner()) + " 덕분이에요! 앞으로도 함께해요" : "몸도 조금 커지고 다리도 튼튼해졌어요. " + escapeHtml(owner()) + " 고마워요!") + '</p>' +
+          '<p>' + ("함께한 지 반년! 몸도 커지고 다리도 튼튼해졌어요. " + escapeHtml(owner()) + " 덕분이에요!") + '</p>' +
           '<button class="btn" id="growOk" style="width:100%">우와!</button></div>';
         $("modal").hidden = false;
         $("growOk").onclick = function () { $("modal").hidden = true; checkGrowth(); };
@@ -1380,15 +1380,15 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
       html += '<div class="step' + (i === now ? " cur" : "") + (i > now ? " locked" : "") + '">' + dogSVG(state.breed, i === now ? "happy" : "normal", state.color, 0, state.wear, null, i) + '<span>' + st.name + '</span></div>';
     });
     html += '</div>';
-    if (now < 2) {
-      var next = STAGES[2], prev = STAGES[0];
+    if (now < 1) {
+      var next = STAGES[1], prev = STAGES[0];
       var hp = Math.min(100, (state.totalHearts - prev.at) / (next.at - prev.at) * 100);
       var dp = Math.min(100, (days - prev.day) / (next.day - prev.day) * 100);
       html += '<p class="grow-next">' + next.name + '가 되려면</p><div class="grow-goals">' +
         '<div class="goal"><span>하트 ' + Math.min(state.totalHearts, next.at) + ' / ' + next.at + '</span><div class="bar"><i style="width:' + Math.max(0, hp) + '%"></i></div></div>' +
         '<div class="goal"><span>함께한 날 ' + Math.min(days, next.day) + ' / ' + next.day + '일</span><div class="bar"><i style="width:' + Math.max(0, dp) + '%"></i></div></div></div>' +
         '<p class="small">두 가지를 모두 채우면 자라요. 매일 조금씩 돌봐 주세요!</p>';
-    } else html += '<p>다 컸어요! 지금까지 하트를 ' + state.totalHearts + '개나 모았어요</p>';
+    } else html += '<p>꼬마 강아지가 됐어요! 지금까지 하트를 ' + state.totalHearts + '개나 모았어요</p>';
     html += '<p class="small">옷 가게에서 하트를 써도 성장은 줄지 않아요.</p><button class="btn" id="growOk" style="width:100%">닫기</button></div>';
     $("modal").innerHTML = html; $("modal").hidden = false;
     $("growOk").onclick = function () { $("modal").hidden = true; };
@@ -4210,7 +4210,7 @@ h1, h2, .display { font-family: var(--font-display); font-weight: 400; margin: 0
     state.owned = state.owned || []; state.wear = state.wear || {};
     // older saves: never show a stage the new (slower) rules have not reached yet
     state.stage = Math.min(state.stage == null ? 0 : state.stage, stageTarget());
-    if (state.stage === 1) state.stage = 0; // the 꼬마 stage was removed
+    if (state.stage > 1) state.stage = 1; // the 다 큰 stage was removed
     var away = Date.now() - state.last;
     advance(Date.now());
     $("app").hidden = false;
